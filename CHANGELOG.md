@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0 (2026-12-18)
+
+- Kernel r325 (same code as tag v7.3.9-r324): every build has its own module folder (`7.3.9-gs101-r325`), and the
+  package keeps the modules of the running kernel when it is upgraded, so a kernel in the other A/B slot can fall back.
+- oriole-system 1.2.0 with `oriole-kernel-update` (kernel updates through the A/B slots).
+
 ## 1.7.0 (2026-12-18)
 
 - libcamera r53: without the three tuning files of the Pixel 6 cameras, which are derived from Google's camera tuning;

@@ -3,13 +3,14 @@
 maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
 pkgname=linux-postmarketos-gs101
 pkgver=7.3.9
-pkgrel=324
+pkgrel=325
 pkgdesc="Google gs101 (Pixel 6 Series) close-to-mainline kernel"
 arch="aarch64"
 _carch="arm64"
 _flavor="postmarketos-gs101"
 url="https://kernel.org"
 license="GPL-2.0-only"
+install="$pkgname.pre-upgrade $pkgname.post-upgrade"
 options="!strip !check !tracedeps pmb:cross-native pmb:kconfigcheck-community"
 makedepends="
 	bison
@@ -33,7 +34,8 @@ makedepends="
 # tensor-master e8f42849 + our changes, one commit each), out-of-tree: Google's bcmdhd for the BCM4389 (Wi-Fi) from
 # bcmdhd-gs101 and Google's cpif (modem) from cpif-gs101, each with our changes.
 _config="config-$_flavor.$arch"
-_tag="$pkgver-r$pkgrel"
+# tag of linux-gs101 the code comes from (pkgrel can be higher for packaging changes)
+_tag="7.3.9-r324"
 _bcmdhd_ver="1.0"
 _cpif_ver="1.0"
 source="
@@ -50,6 +52,8 @@ _outdir=".output"
 prepare() {
 	default_prepare
 	cp "$srcdir/config-$_flavor.$CARCH" .config
+	# own module folder per build (7.3.9-gs101-r325 …): after an A/B fallback the old kernel keeps its modules
+	sed -i 's/^CONFIG_LOCALVERSION=.*/CONFIG_LOCALVERSION="-gs101-r'"$pkgrel"'"/' .config
 	make ARCH="$_carch" LLVM=1 olddefconfig
 }
 
