@@ -13,7 +13,8 @@ Checks
 - libcamera: a newer libcamera release tag than the one libcamera-gs101 is based on;
 - forks (mesa, gst-plugins-base, networkmanager): a newer version in the Alpine/postmarketOS repositories than the one
   the fork is based on (Alpine replaces the fork on the next `apk upgrade`, or the fork misses fixes);
-- plasma-mobile-back-gesture: a new KWin version, because the KWin plugin has to be rebuilt for each KWin version.
+- plasma-mobile-back-gesture: a new KWin version, because the KWin plugin has to be rebuilt for each KWin version;
+- PipeWire: a newer version than the one the camera plugin in forks/libcamera is built from.
 
 State (versions already reported, the KWin version last seen) is kept in $XDG_STATE_HOME/oriole-update-watch/state.json,
 so a finding is reported once. Needs python3 with network access and, for --issues, a GitHub token with permission to
@@ -168,7 +169,7 @@ def findings(state):
                     "Rebase [libcamera-gs101](https://github.com/Rocho-EL-Locho/libcamera-gs101) onto v%s, tag it, "
                     "bump `forks/libcamera` in pmaports-oriole and check the three cameras on the phone." % v))
 
-    idx = apkindex_versions(set(FORKS) | {"kwin"})
+    idx = apkindex_versions(set(FORKS) | {"kwin", "pipewire"})
     for name, path in FORKS.items():
         if name not in idx:
             continue
@@ -180,6 +181,14 @@ def findings(state):
                         "`%s` (%s) is newer than the version our fork in pmaports-oriole `%s` is based on. Unless the "
                         "fork is pinned to our repository, the next `apk upgrade` replaces it and our patch is lost. "
                         "Rebuild the fork from the current upstream recipe plus our patch (see #21)." % (name, repo, path)))
+
+    pw = recipe("forks/libcamera", "_pw_ver")
+    if pw and "pipewire" in idx and newer(strip_prefix(idx["pipewire"][0]), pw):
+        v = strip_prefix(idx["pipewire"][0])
+        out.append(("pipewire:" + v, "PipeWire %s: rebuild the libcamera camera plugin (built for %s)" % (v, pw),
+                    "The subpackage `pipewire-spa-libcamera` of `forks/libcamera` is built from PipeWire %s. Set "
+                    "`_pw_ver=%s` and its checksum, bump pkgrel and check that Snapshot still finds the cameras."
+                    % (pw, v)))
 
     if "kwin" in idx:
         ver, rel, repo = idx["kwin"]
