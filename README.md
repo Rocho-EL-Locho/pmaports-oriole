@@ -52,7 +52,8 @@ Forks must be updated by hand when Alpine ships a new version, otherwise the cha
 Packages with Google's files from the stock Android image are **not published**: the firmware packages
 (`firmware-google-oriole-*`) and the Android parts of the services (`oriole-*-android`: Samsung's modem programs,
 Google's GPS, camera and fingerprint libraries). `device-google-oriole` depends on them. Each service repository
-explains which files it needs and has a script to collect them from a factory image you downloaded yourself.
+explains which files it needs; take them from the [factory image](https://developers.google.com/android/images)
+`CP3A.261005.002.A1` for oriole yourself and package them privately.
 
 ## Use
 
