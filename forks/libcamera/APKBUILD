@@ -4,7 +4,7 @@ maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
 pkgname=libcamera
 _pkgver=0.7.2
 pkgver=9999$_pkgver
-pkgrel=50
+pkgrel=51
 pkgdesc="Linux camera framework"
 url="https://libcamera.org/"
 arch="all"
@@ -60,57 +60,13 @@ _tuning_files="
 	s5k3l6xx.yaml
 	s5kjn1.yaml
 	"
-source="https://gitlab.freedesktop.org/camera/libcamera/-/archive/v$_pkgver/libcamera-v$_pkgver.tar.gz
-	0001-software_isp-debayer_egl-Re-add-log-for-failing-DMAB.patch
-	0002-libcamera-camera_sensor-Add-Sony-IMX355-sensor-prope.patch
-	0003-libcamera-software_isp-debayer_egl-Use-untransposed-.patch
-	0004-debayer-Further-demote-Unsupported-input-format-log.patch
-	0005-ipa-simple-Derive-AGC-minimum-gain-step-from-sensor-.patch
-	0006-libcamera-Add-quad-Bayer-CFA-layout-support.patch
-	0007-pipeline-simple-Add-gs101-csis.patch
-	0008-software_isp-Keep-stats-valid-until-consumed.patch
-	0009-software_isp-Leave-saturated-blocks-out-of-AWB-sums.patch
-	0010-ipa-simple-Pass-the-configured-sensor-info-at-config.patch
-	0011-ipa-simple-awb-Support-the-Bayesian-AWB-of-libipa-lo.patch
-	0012-software_isp-Add-lens-shading-correction-local.patch
-	0013-software_isp-Add-a-tone-curve-and-a-colour-lookup-ta.patch
-	0014-ipa-simple-Control-the-vertical-blanking-of-the-sens.patch
-	0015-ipa-simple-agc-Protect-highlights-and-use-longer-fra.patch
-	0016-software_isp-Gather-an-exposure-grid-and-a-downscale.patch
-	0017-ipa-simple-Add-exposure-control-by-the-Pixel-6-gcam-.patch
-	0018-ipa-simple-Use-the-digital-gain-of-the-sensor-local.patch
-	0019-ipa-simple-gcam_ae-Fall-back-to-the-Agc-algorithm-wi.patch
-	0020-software_isp-Add-local-tone-mapping-with-an-HDRnet-g.patch
-	0021-libcamera-delayed_controls-Do-not-read-unqueued-slot.patch
-	0022-software_isp-Reduce-the-noise-of-the-raw-Bayer-data-.patch
-	0023-software_isp-Reduce-the-chroma-noise-at-half-resolut.patch
-	0024-ipa-simple-gcam_ae-Prefer-longer-frames-over-gain-in.patch
-	0025-software_isp-Add-temporal-noise-reduction-of-the-raw.patch
-	0026-software_isp-Demosaic-the-noise-reduced-data-with-Ma.patch
-	0027-software_isp-Correct-defect-pixels-and-sharpen-the-o.patch
-	0028-software_isp-White-balance-the-samples-before-the-de.patch
-	0029-software_isp-Demosaic-with-part-of-the-cross-colour-.patch
-	0030-ipa-simple-lsc-Fade-out-only-the-luminance-part-at-h.patch
-	0031-libcamera-Add-Sony-IMX386-sensor-properties-and-help.patch
-	0032-libcamera-Add-Samsung-S5KGN1-sensor-properties-and-h.patch
-	0033-pipeline-simple-Pass-a-focus-lens-to-the-soft-IPA-an.patch
-	0034-software_isp-Gather-contrast-statistics-for-autofocu.patch
-	0035-ipa-simple-Add-a-contrast-autofocus-algorithm-local.patch
-	0036-ipa-simple-af-Use-every-statistics-frame-calmer-resc.patch
-	0037-ipa-simple-af-Level-of-the-AF-window-from-the-downsc.patch
-	0038-ipa-simple-af-Search-and-focus-value-like-Google-s-g.patch
-	0039-ipa-simple-af-Flat-curve-check-and-fail-position-lik.patch
-	0040-ipa-simple-af-Restart-on-exposure-changes-two-fine-s.patch
-	0041-software_isp-Gather-statistics-every-second-frame-lo.patch
-	0042-software_isp-Filter-only-the-focus-window-for-the-AF.patch
-	0043-software_isp-Sample-every-fourth-line-pair-of-large-.patch
-	0044-software_isp-Prefer-the-high-capacity-CPUs-for-the-w.patch
-	0045-ipa-simple-denoise-Take-the-noise-from-Android-s-HQD.patch
-	0046-ipa-simple-af-Phase-detection-of-the-GN1-through-the.patch
+# libcamera 0.7.2 with our changes, one commit each: https://github.com/Rocho-EL-Locho/libcamera-gs101
+_gs101_tag="$_pkgver-r50"
+source="libcamera-gs101-$_gs101_tag.tar.gz::https://github.com/Rocho-EL-Locho/libcamera-gs101/archive/refs/tags/v$_gs101_tag.tar.gz
 	qcam.desktop
 	$_tuning_files
 	"
-builddir="$srcdir/$pkgname-v$_pkgver"
+builddir="$srcdir/libcamera-gs101-$_gs101_tag"
 # gstreamer tests fail
 # manual strip because ipa .sign files depend on the file contents- have to re-sign after strip
 options="!strip !check"
@@ -220,53 +176,7 @@ py3() {
 
 
 sha512sums="
-b317cdc96f61682ee0bf26dfb7c4d6441db9a9c5b93ab53528121a8cd44862b3d59cbaa3881bb0837e3e381564c184c7b742124aef4267eea754c6083de353c1  libcamera-v0.7.2.tar.gz
-53e6627a4d1bdb9af7c76add1bcad784e7f620e0b0667ccce202a9ee1417bb3701df5e2ace43086eb69ae3b816be0e0833ed5d5a6d1bf0ff1d801a052ac8bcc8  0001-software_isp-debayer_egl-Re-add-log-for-failing-DMAB.patch
-512565fcf40617b3c199e0bdea66de8377e77dbd5873c52338c4ca2978a87ba22ec2b675b1f943f77ce2dcbd373f1b3c68f8668ce20d7d54bc2b8c6b0c2a8824  0002-libcamera-camera_sensor-Add-Sony-IMX355-sensor-prope.patch
-80189ce5f542647e163b499f040e4b92fa1cce5717d72bed3034490214220ac92a9ce14af496f478aa765bcfc227a90600a87f177c9ca9bb64ed1ae91eb52443  0003-libcamera-software_isp-debayer_egl-Use-untransposed-.patch
-915dcc65861cb27485636647586155f3dc9ace914b4df51e1889c05e15a82a87a35ef06c44a3f09153d29fc834bc10aa60394c594233fe72a52b6fa0a8605c9a  0004-debayer-Further-demote-Unsupported-input-format-log.patch
-50fd6a28353534e143418207ee07d462f017078091c2909ca2d495840facf7849dfebb061a7ed29a62f57dbf4e506aa9ec085b0c05ccd054d19c31a987b7e37d  0005-ipa-simple-Derive-AGC-minimum-gain-step-from-sensor-.patch
-47277fedc943ad45391ba150f1c4ae70b7bd041fb162239996fe5430429c50fe27a1c5915c9de90cb714ec578c68c4ba5e4c25a3431e35e721fdd232368b703f  0006-libcamera-Add-quad-Bayer-CFA-layout-support.patch
-b1c5060ef768ed287ec077642b71aa661d570075eddfe16ef95410d9c3201cebcacb77ae5a6981cdb09fe0970b5845179e8dd043a0295d46521b9428cbda3498  0007-pipeline-simple-Add-gs101-csis.patch
-30ec43e999863d38dd87fd6ba3ec16067e93ec41a00f350bec3dd34cfd3b91d030907c0432e52590da2ddc50c8768e93f95022e19c7400e696f81809c3ff24dc  0008-software_isp-Keep-stats-valid-until-consumed.patch
-3443839b6cec0d295eb283b02b046c9615903972366fa1c58f86cbb80178f223287205ab5ffc022236760305125a8abe08c7709d5516ddeeb1edbbea607c3838  0009-software_isp-Leave-saturated-blocks-out-of-AWB-sums.patch
-db3ca4e9e3766dca363baf4d3e9076ba7836cb9bc119e30084a9fa01d9b2470d4894d998d6960e546eb4130473ae483fae4baf2fbb792fb555ed9af42ff28a42  0010-ipa-simple-Pass-the-configured-sensor-info-at-config.patch
-6d7131f0d793a4163ae428f43929a3d236a0fd20cc205104bcda187506bd71aad5e148a5eb97530ca70d1f53415383ece54e5a190f118b22956cb6fad3219254  0011-ipa-simple-awb-Support-the-Bayesian-AWB-of-libipa-lo.patch
-441a63e85b70b5429651b62068db066aeef6c0de44bdb4ea7e3d107911419bc2f7413ab5afa7f00ea78f9f8d8376ddfdc4b1ed4e5619e5dd7b1bf7b4898d5ae9  0012-software_isp-Add-lens-shading-correction-local.patch
-f210df01a1691b07783c51d0028361ec066c284f653824bf2d5316a3d193e2f6a25b3c47b080c18802746e86cd51c0b9b7c55a9e3127d3255c39691f09fb8211  0013-software_isp-Add-a-tone-curve-and-a-colour-lookup-ta.patch
-95647a5fcdf604367eff6c2c3441d8700a8af560aecc98a0550866869231e89eff50bb7d846fb0672f1299999f4d3157624fca85606fc7898256905e3e20d706  0014-ipa-simple-Control-the-vertical-blanking-of-the-sens.patch
-9b2d5fa51e663c4096a9b077c6ca61237229a9ab7f05d3ff67f33b0803b33ea15338f27df1519a672ab7fe95744eeaa493c8083b97c15aa2dacd38b9bd3101ef  0015-ipa-simple-agc-Protect-highlights-and-use-longer-fra.patch
-14a9ee7598601cf9d107810d55ce1e0a60e08253fc826822fb30bcaac27c3e1683c53742d889a6feb96a27ebc797e76bf441716141cdd8bbabb4da8882367540  0016-software_isp-Gather-an-exposure-grid-and-a-downscale.patch
-1687881e313d5d8f370ed5ccf347a7e625f43c079fdb195100b9a878be34abf4e413cd05c27ecc190105b3a979dd36974f451b91709bd2efd390efd39138795c  0017-ipa-simple-Add-exposure-control-by-the-Pixel-6-gcam-.patch
-9541d2043ba1d549020ad8d367b687219351fbc5687ebd6fb1d25c4d6c3acce59b47b56d90976316f8f871327d833b254eb094bacb16cbe257aa60dc5815e07e  0018-ipa-simple-Use-the-digital-gain-of-the-sensor-local.patch
-e8ec53b6a42288cbbc552ea48d1957132788a8c0455715340a3d705f956586acf2750ae499910fd27d82ee97fad90987a5db6639953e7ae98f083be5dc2b7cdb  0019-ipa-simple-gcam_ae-Fall-back-to-the-Agc-algorithm-wi.patch
-3f775f53a1c2d5217a736aa0db518f710884e148ec3e169adea99b61f0888355df0228dcdb4fd970110856ed02551ee2519e8740aea8df9b8297a4d47c0d7932  0020-software_isp-Add-local-tone-mapping-with-an-HDRnet-g.patch
-d872ef3f9549b781dd102390578c0000f5d5449386497299f0a0a9f1591d800c34b24c52955e5709c41f0e6aeedcc91d66594f9c9622dd4bc4ee95acc36ac645  0021-libcamera-delayed_controls-Do-not-read-unqueued-slot.patch
-41f013b1849a5f4eb5bff88eb34cf4f975db9991b76dd3a2fa90f2cc0032e06d62f139c61b713b00382d8a2f3c2d64e29a10d4e26a7ed54867efbf2aef7374af  0022-software_isp-Reduce-the-noise-of-the-raw-Bayer-data-.patch
-f4412201220e768d91c52e0531c9fb7b22f34a0530226fb8f6f33f6cb27abafdc790d6138133657809dc41015f1751244e4c0810d6412663bae28072161b53c0  0023-software_isp-Reduce-the-chroma-noise-at-half-resolut.patch
-0ddc4ecbc2fa10243447ee05333ca855f968fdc771730846199b06fa6c9cba454ba89bc9b261b5676971bcc089cbc7cbeea173ad49fb733929739b46f27074fe  0024-ipa-simple-gcam_ae-Prefer-longer-frames-over-gain-in.patch
-062f11356eb3407e66d083eb0ed1d418cf6a86547aefbb46b20143367a4ba0b8f829aa63e1ab2f32ba56e51bb93e32886669b685c3876f25c3a686ea580019be  0025-software_isp-Add-temporal-noise-reduction-of-the-raw.patch
-f57697df76e3ff967c14395a7507dc57e368d6b9076fa9814bdafc26c8419cfb5129f277b25721219cfa934630917c1b72c23577a8dab40efb3f35942bfe2cdc  0026-software_isp-Demosaic-the-noise-reduced-data-with-Ma.patch
-a6749cc7f6b2ebac540f1f0175865d6e28d9b062356315ccb9a1f995c9df8bbb8464433815dba0c5ee35f967f491207cb9b4f0f3d145cf532a1e3f2bacf0161f  0027-software_isp-Correct-defect-pixels-and-sharpen-the-o.patch
-78f5e847c54e035def89853014aa32d5b38d65bbeaff973bb7555ef0e0a7f11b6f368836ff83f3160f712512f39f2bc48fb35b0f8e61bd8c4b53b6c8d0ee4e08  0028-software_isp-White-balance-the-samples-before-the-de.patch
-5f30d242fb37fc16026704247859c6183bdf1ef3e69f451eaf86ce082657dbb68e0ee30b193142da871f7c7d82a790fed5c7dda87fd67ea65d880e34a1aafe6e  0029-software_isp-Demosaic-with-part-of-the-cross-colour-.patch
-829bad375fab314f2079978cca1047438a273c5caccf42d99e8b1f65a176457dd53afe9f1544c0add39604be44ed875e1f7dd01ca5041e66ab5918125ded29df  0030-ipa-simple-lsc-Fade-out-only-the-luminance-part-at-h.patch
-c80da099a25e1ea444306979c274efc528f326c40dae5c3ffacd4e5b5f8c40230764a0fb7df6af0f148868e225a4d9253d0e5b06214c676b5f391862cbfe8bb1  0031-libcamera-Add-Sony-IMX386-sensor-properties-and-help.patch
-d76d5db7b55e2af404c1c7f2474314ae6b58520718385af0bd761729256772fa2dba268e49d9bfa75992bab15d6ac4c5f98b318f9f57c1e11d58215776102644  0032-libcamera-Add-Samsung-S5KGN1-sensor-properties-and-h.patch
-c25b7e065d84054baf9f5ace251b48ce6eb5315441eae8645eb12ab025fca16962d62b82b83be400004df3e76dbcff01d68b09d25b3884c93e51724f34626c19  0033-pipeline-simple-Pass-a-focus-lens-to-the-soft-IPA-an.patch
-f05dcb05b85b3f75c38d12ab8d0480e5882aa9d0b519fd1595df106a283b41686f6a72d704e751785da025f06ca8bbfaee3c3f7ae9a3cfe3cd3965e776bd3891  0034-software_isp-Gather-contrast-statistics-for-autofocu.patch
-d8f2890ebc3de59f4572d5bdcaa191537f176912a2adcabe048ba2cf0ec1e33ac2cf3305c2a4590aa34e5055634804bd0e3dd211897fc35cc407b6fcf3dce493  0035-ipa-simple-Add-a-contrast-autofocus-algorithm-local.patch
-9311fca206e85e140c87269ac8ffce28d121a11d9100ab3b598cc18e570f1035011fbf9c523295ca0cae8a384a8201376c987ff31b2071cb7c02a5ddc31647e9  0036-ipa-simple-af-Use-every-statistics-frame-calmer-resc.patch
-1d14d827007ad91d490cf372a983a7da89a7fddce5426855acacd7b55486246bd6eaec49c3615213cf564f64bba59e341459ef7a39b6f090bc9fbeec1fd31f6b  0037-ipa-simple-af-Level-of-the-AF-window-from-the-downsc.patch
-c5757592088cb8e1ebbc0f4f9567db9e6982674e34776f7add9351e0fb0df48c7b371d924840ac64fe4d882cdb580a69aba527b2c27bf638806fb313a41d105e  0038-ipa-simple-af-Search-and-focus-value-like-Google-s-g.patch
-a4aa0f02c4905219f1480741a678cedd322431f4f99d4cb1385560367c89d106a6270d71e0d1ad922b3a559d72bc3275ca755e4c9f3b9f8b39c873032a095654  0039-ipa-simple-af-Flat-curve-check-and-fail-position-lik.patch
-ca63828f02d9c2b1815ba22563c99ffddcc09db54b8a6d6738c69c1c5ffcbf16413a5d6eb39adc5ae783980f5c6ee109b7bddf64a980f80296b7f55de3d047a6  0040-ipa-simple-af-Restart-on-exposure-changes-two-fine-s.patch
-7f7a586fc9e3efbae1df75ed06ea56a3e3b035fe0b8c07c1d45c0ee381ae01c37cd6f340fd395d9b69ebfed375014be3eb622581625de9bf39f7f542fdb7a2f8  0041-software_isp-Gather-statistics-every-second-frame-lo.patch
-10e1c46aeaf3317a489e5c884706abdcca47e93eae5e2edfc0935ddbc02eaa334b74803d60ba79b429330365c0eb03ce7a6f8ca6dc53269b29504eb1e5debcb2  0042-software_isp-Filter-only-the-focus-window-for-the-AF.patch
-573d461f293ce5a31581545eff7026f601a5cbf69cbe436e37538654cac1dbfe8e668ff2010addc5b7e181c3d97f04d23b74eef1b2e032201c8467399fe77485  0043-software_isp-Sample-every-fourth-line-pair-of-large-.patch
-bedd073053ff54f6206784d73398c35e55fa52cec3e9e6a924538738ccd076f79f8e66b11906548089de0120993a6323f3fd18b78241cea2f167604ab59f0079  0044-software_isp-Prefer-the-high-capacity-CPUs-for-the-w.patch
-dbdba22b7f2d489b9115f1120a559fb81442c420ad6a2d446094d632216c6d397a9b4123a8383bf686e40b673b65995a33b3c9d3439b4c35b784b2e4b2289b8b  0045-ipa-simple-denoise-Take-the-noise-from-Android-s-HQD.patch
-7086dd3684a54243a9b55f43e75925989a777928d929fec283860ee4168340f6686a035d7fe9af7574ba536366276d9889e8bcd1c0a68665fa6c9e0e968262e4  0046-ipa-simple-af-Phase-detection-of-the-GN1-through-the.patch
+fea61d912e12b3896885aab532ac27a707f80015ceb9be7f70a46410c43945567d3935659b3021a04390ba5b64902c6a2eac05e355d6400d25fe3fbc327f8df3  libcamera-gs101-0.7.2-r50.tar.gz
 22167a4eceb6d1b40b0b7c45fdf116c71684f5340de7f767535cb8e160ad9d2ae0f00cb3d461f73a344520a48a4641cf46226841d78bee06bfbfd2a91337f754  qcam.desktop
 2ee566653b17d565d2c0de67cbe6ebad25df5aac6051cad78e6bae52016fa2ca0247e964d735ac776b3e0bd447ead9c4fcb26cd7629228cdba3ceb91b46f378f  hi846.yaml
 183a61fca9b8fbc7c009c89536b5d6bf8c118ce5596d1ef7e433a699c62ed1fac327f4548d2d7f5248ff342f33d61f0c52c83128839bd68c2992be55c4e28944  imx355.yaml

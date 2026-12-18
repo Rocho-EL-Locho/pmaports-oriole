@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- libcamera r51: built from the tag v0.7.2-r50 of [libcamera-gs101](https://github.com/Rocho-EL-Locho/libcamera-gs101)
+  instead of 46 patch files; same code.
+
 ## 1.0.0 (2026-12-18)
 
 - First release: recipes of the device package, the kernel (built from the tags of linux-gs101, bcmdhd-gs101 and
