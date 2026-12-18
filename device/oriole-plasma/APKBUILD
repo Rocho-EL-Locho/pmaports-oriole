@@ -2,7 +2,7 @@
 pkgname=oriole-plasma
 pkgver=1.1.0
 pkgrel=0
-pkgdesc="Google Pixel 6: Plasma Mobile settings (Android's auto-brightness curve as KWin's start curve, one PIN prompt after login, KWin options)"
+pkgdesc="Google Pixel 6: Plasma Mobile settings (auto-brightness curve, one PIN prompt after login, KWin options)"
 url="https://github.com/Rocho-EL-Locho/oriole-plasma"
 arch="noarch"
 license="GPL-3.0-or-later"

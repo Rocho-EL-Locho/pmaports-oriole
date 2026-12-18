@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.1 (2026-12-18)
+
+- oriole-plasma: shorter `pkgdesc` (abuild refuses more than 128 characters, 1.11.0 did not build).
+
 ## 1.11.0 (2026-12-18)
 
 - oriole-plasma 1.1.0: one PIN prompt after a login at the greeter (`oriole-lock-on-login` sets `LockOnStart=false`
