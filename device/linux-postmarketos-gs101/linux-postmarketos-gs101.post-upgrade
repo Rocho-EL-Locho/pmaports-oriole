@@ -1,8 +1,0 @@
-#!/bin/sh
-# Put the modules of the running kernel back if the upgrade removed them (see pre-upgrade).
-r=$(uname -r)
-if [ ! -d "/usr/lib/modules/$r" ] && [ -d "/var/lib/oriole-kernel/keep/$r" ]; then
-	cp -a "/var/lib/oriole-kernel/keep/$r" /usr/lib/modules/
-fi
-rm -rf /var/lib/oriole-kernel/keep
-exit 0
