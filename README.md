@@ -38,7 +38,7 @@ the unofficial port [pixel6-nura-postmarketos-unofficial](https://github.com/Roc
 
 | Package | Why |
 |---|---|
-| `libcamera` | camera pipeline and image tuning for the three cameras (same patches as [libcamera-gs101](https://github.com/Rocho-EL-Locho/libcamera-gs101)) |
+| `libcamera` | camera pipeline and image tuning for the three cameras, built from [libcamera-gs101](https://github.com/Rocho-EL-Locho/libcamera-gs101); also builds PipeWire's camera plugin (`pipewire-spa-libcamera`) against it |
 | `mesa` | panfrost support for the Mali-G78 |
 | `gst-plugins-base` | keeps GTK's EGL display alive (second photo in Snapshot crashed) |
 | `networkmanager` | keeps the mobile data connection over suspend |

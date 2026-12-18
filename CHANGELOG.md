@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0 (2026-12-18)
+
+- libcamera r52: new subpackage `pipewire-spa-libcamera`, PipeWire's libcamera plugin built against our libcamera.
+  postmarketOS ships that package only as an empty placeholder and Alpine's is built against Alpine's libcamera 0.8,
+  so since an upgrade on 2026-12-14 PipeWire had no camera support and Snapshot found no camera.
+- Update watcher: reports a new PipeWire version, because the plugin is built from PipeWire's source.
+
 ## 1.4.0 (2026-12-18)
 
 - Forks follow upstream: `tools/refresh-fork.py` regenerates a fork from the current upstream recipe plus our changes
