@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 (2026-12-18)
+
+- Update watcher `tools/update-watch.py` with a daily systemd timer: reports newer Linux stable releases, libcamera
+  releases, newer Alpine/postmarketOS versions of the forks and KWin changes, and opens an issue per finding.
+
 ## 1.2.0 (2026-12-18)
 
 - Dropped the phosh and gnome-settings-daemon forks. They only matter for the Phosh fallback session; the phone now

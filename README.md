@@ -16,7 +16,7 @@ the unofficial port [pixel6-nura-postmarketos-unofficial](https://github.com/Roc
 |---|---|
 | `device/` | the device package, the kernel and our own services, each built from a tagged release of its repository |
 | `forks/` | Alpine/postmarketOS packages with local changes for this phone (pkgrel ≥ 100, so normal rebuilds don't replace them) |
-| `tools/` | `install-into-pmaports.sh`: copies the recipes into a pmaports checkout |
+| `tools/` | `install-into-pmaports.sh`: copies the recipes into a pmaports checkout; `update-watch.py`: update watcher |
 
 ### Device, kernel and services
 
@@ -69,6 +69,19 @@ pmbootstrap build --arch aarch64 linux-postmarketos-gs101
 The script copies (and overwrites) `device/*` to `device/testing/`, `libcamera`, `mesa` and `gst-plugins-base` to
 `temp/`, `networkmanager` to `extra-repos/systemd/` (the port uses the
 systemd edition of postmarketOS edge). Files that exist only in the target, such as the private tuning files, are kept.
+
+## Update watcher
+
+`tools/update-watch.py` compares the recipes with upstream: Linux stable releases for the kernel, libcamera releases,
+the Alpine and postmarketOS versions of the forks, and KWin (the back gesture has to be rebuilt for each KWin version).
+With `--issues` it opens one issue per finding in the main project. It runs daily on the build machine:
+
+```sh
+cp tools/oriole-update-watch.{service,timer} ~/.config/systemd/user/
+systemctl --user enable --now oriole-update-watch.timer
+```
+
+The units expect this repository at `~/Projekte/oriole/pmaports-oriole`. Tests: `python3 tools/test_update_watch.py`.
 
 ## License
 
