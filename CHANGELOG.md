@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-18)
 
 - libcamera r51: built from the tag v0.7.2-r50 of [libcamera-gs101](https://github.com/Rocho-EL-Locho/libcamera-gs101)
-  instead of 46 patch files; same code.
+  instead of 46 patch files; same code. Checked on the phone: all three cameras deliver frames.
 
 ## 1.0.0 (2026-12-18)
 
