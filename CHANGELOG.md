@@ -6,3 +6,5 @@
   cpif-gs101), the oriole services and the six forks (libcamera, mesa, gst-plugins-base, gnome-settings-daemon,
   phosh, networkmanager), as used on the phone on 2026-12-18.
 - Comments, patch descriptions and patch file names are English; our patches carry the project's anonymous author.
+- Not included: Google's files (firmware, `oriole-*-android`) and the three camera tuning files of the libcamera fork
+  that are derived from Google's tuning.

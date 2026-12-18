@@ -4,8 +4,7 @@ set -eu
 [ $# -eq 1 ] && [ -d "$1/device" ] || { echo "usage: $0 <pmaports checkout>" >&2; exit 1; }
 here=$(cd "$(dirname "$0")/.." && pwd)
 dst=$1
-copy() {	# copy <package folder> <target folder>
-	rm -rf "$2/$(basename "$1")"
+copy() {	# copy <package folder> <target folder>; files that exist only in the target (private ones) stay
 	mkdir -p "$2"
 	cp -r "$1" "$2/"
 	echo "$(basename "$1") -> ${2#"$dst"/}"

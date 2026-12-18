@@ -51,7 +51,9 @@ Forks must be updated by hand when Alpine ships a new version, otherwise the cha
 
 Packages with Google's files from the stock Android image are **not published**: the firmware packages
 (`firmware-google-oriole-*`) and the Android parts of the services (`oriole-*-android`: Samsung's modem programs,
-Google's GPS, camera and fingerprint libraries). `device-google-oriole` depends on them. Each service repository
+Google's GPS, camera and fingerprint libraries). `device-google-oriole` depends on them. The libcamera fork also needs
+three tuning files derived from Google's camera tuning, `imx355.yaml`, `imx386.yaml` and `s5kgn1.yaml`; they are not
+included either. Each service repository
 explains which files it needs; take them from the [factory image](https://developers.google.com/android/images)
 `CP3A.261005.002.A1` for oriole yourself and package them privately.
 
@@ -63,9 +65,9 @@ pmaports-oriole/tools/install-into-pmaports.sh "$(pmbootstrap config aports)"
 pmbootstrap build --arch aarch64 linux-postmarketos-gs101
 ```
 
-The script copies `device/*` to `device/testing/`, `libcamera`, `mesa`, `gst-plugins-base` and
+The script copies (and overwrites) `device/*` to `device/testing/`, `libcamera`, `mesa`, `gst-plugins-base` and
 `gnome-settings-daemon` to `temp/`, `phosh` and `networkmanager` to `extra-repos/systemd/` (the port uses the
-systemd edition of postmarketOS edge).
+systemd edition of postmarketOS edge). Files that exist only in the target, such as the private tuning files, are kept.
 
 ## License
 
