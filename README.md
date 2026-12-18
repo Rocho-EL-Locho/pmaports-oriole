@@ -16,7 +16,7 @@ the unofficial port [pixel6-nura-postmarketos-unofficial](https://github.com/Roc
 |---|---|
 | `device/` | the device package, the kernel and our own services, each built from a tagged release of its repository |
 | `forks/` | Alpine/postmarketOS packages with local changes for this phone (pkgrel ≥ 100, so normal rebuilds don't replace them) |
-| `tools/` | `install-into-pmaports.sh`: copies the recipes into a pmaports checkout; `update-watch.py`: update watcher |
+| `tools/` | `install-into-pmaports.sh`: copies the recipes into a pmaports checkout; `update-watch.py`: update watcher; `publish-repo.py`: builds the public package repository |
 
 ### Device, kernel and services
 
@@ -90,6 +90,12 @@ systemctl --user enable --now oriole-update-watch.timer
 The units expect this repository at `~/Projekte/oriole/pmaports-oriole`. For `--issues` the watcher needs a GitHub token
 that may write issues, in `~/.config/oriole-update-watch/github-token` (mode 600) or `$GITHUB_TOKEN`; without one it
 falls back to a logged-in `gh`. On a machine that is not always on, enable lingering so the timer runs without a login. Tests: `python3 tools/test_update_watch.py`.
+
+## Public package repository
+
+Built packages are published at [oriole-packages](https://github.com/Rocho-EL-Locho/oriole-packages)
+(`https://rocho-el-locho.github.io/oriole-packages`, tag them `@oriole`), with `tools/publish-repo.py`: it signs every
+package again with the repository key, writes and signs the index and refuses packages with Google's files.
 
 ## License
 

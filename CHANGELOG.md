@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.0 (2026-12-18)
+
+- `tools/publish-repo.py`: builds the public apk repository [oriole-packages](https://github.com/Rocho-EL-Locho/oriole-packages)
+  (re-signs the packages with the repository key, signed index, refuses packages with Google's files).
+
 ## 1.9.0 (2026-12-18)
 
 - Kernel r326 (linux-gs101 v7.3.9-r326): writable UFS boot LU for A/B switching from Linux; the package saves the
