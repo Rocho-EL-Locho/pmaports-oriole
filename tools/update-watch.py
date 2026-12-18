@@ -12,7 +12,9 @@ Checks
 - plasma-mobile-back-gesture: a new KWin version, because the KWin plugin has to be rebuilt for each KWin version.
 
 State (versions already reported, the KWin version last seen) is kept in $XDG_STATE_HOME/oriole-update-watch/state.json,
-so a finding is reported once. Needs python3 with network access and, for --issues, a logged-in `gh`.
+so a finding is reported once. Needs python3 with network access and, for --issues, a GitHub token with permission to
+write issues: $GITHUB_TOKEN, else the file $UPDATE_WATCH_TOKEN_FILE (default ~/.config/oriole-update-watch/github-token),
+else a logged-in `gh`.
 """
 import io
 import json
@@ -27,6 +29,8 @@ HERE = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 ISSUE_REPO = os.environ.get("UPDATE_WATCH_REPO", "Rocho-EL-Locho/pixel6-nura-postmarketos-unofficial")
 STATE = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state")), "oriole-update-watch",
                      "state.json")
+TOKEN_FILE = os.environ.get("UPDATE_WATCH_TOKEN_FILE",
+                            os.path.expanduser("~/.config/oriole-update-watch/github-token"))
 ARCH = "aarch64"
 # the repositories the phone uses (/etc/apk/repositories); apk takes the highest version over all of them
 INDEXES = [
@@ -184,15 +188,36 @@ def findings(state):
     return out
 
 
+def token():
+    t = os.environ.get("GITHUB_TOKEN")
+    if not t and os.path.exists(TOKEN_FILE):
+        t = open(TOKEN_FILE).read().strip()
+    return t
+
+
+def github(method, path, data=None):
+    req = urllib.request.Request("https://api.github.com" + path, method=method,
+                                 data=json.dumps(data).encode() if data is not None else None,
+                                 headers={"Authorization": "Bearer " + token(), "Accept": "application/vnd.github+json",
+                                          "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "oriole-update-watch"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())
+
+
 def open_issue(title, body):
+    body += "\n\n_Opened by the update watcher (`tools/update-watch.py` in pmaports-oriole)._"
+    labels = ["area: updates", "status: next"]
+    if token():
+        have = github("GET", "/repos/%s/issues?state=open&labels=area:%%20updates&per_page=100" % ISSUE_REPO)
+        if any(i["title"] == title for i in have):
+            return "exists"
+        return github("POST", "/repos/%s/issues" % ISSUE_REPO, {"title": title, "body": body, "labels": labels})["html_url"]
     have = subprocess.run(["gh", "issue", "list", "-R", ISSUE_REPO, "--state", "open", "--search", title + " in:title",
                            "--json", "title", "-q", ".[].title"], capture_output=True, text=True, check=True).stdout
     if title in have.splitlines():
         return "exists"
-    body += "\n\n_Opened by the update watcher (`tools/update-watch.py` in pmaports-oriole)._"
     r = subprocess.run(["gh", "issue", "create", "-R", ISSUE_REPO, "--title", title, "--body", body,
-                        "--label", "area: updates", "--label", "status: next"], capture_output=True, text=True,
-                       check=True)
+                        "--label", labels[0], "--label", labels[1]], capture_output=True, text=True, check=True)
     return r.stdout.strip()
 
 

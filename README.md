@@ -81,7 +81,9 @@ cp tools/oriole-update-watch.{service,timer} ~/.config/systemd/user/
 systemctl --user enable --now oriole-update-watch.timer
 ```
 
-The units expect this repository at `~/Projekte/oriole/pmaports-oriole`. Tests: `python3 tools/test_update_watch.py`.
+The units expect this repository at `~/Projekte/oriole/pmaports-oriole`. For `--issues` the watcher needs a GitHub token
+that may write issues, in `~/.config/oriole-update-watch/github-token` (mode 600) or `$GITHUB_TOKEN`; without one it
+falls back to a logged-in `gh`. On a machine that is not always on, enable lingering so the timer runs without a login. Tests: `python3 tools/test_update_watch.py`.
 
 ## License
 

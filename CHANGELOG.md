@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 (2026-12-18)
+
+- Update watcher: talks to the GitHub API directly with a token from `~/.config/oriole-update-watch/github-token`
+  (or `$GITHUB_TOKEN`), so it runs on a server without `gh`.
+
 ## 1.3.0 (2026-12-18)
 
 - Update watcher `tools/update-watch.py` with a daily systemd timer: reports newer Linux stable releases, libcamera
