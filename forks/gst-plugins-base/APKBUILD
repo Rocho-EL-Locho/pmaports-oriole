@@ -1,9 +1,9 @@
-# Local copy of Alpine main/gst-plugins-base 1.28.7-r0 (local change for the Pixel 6, not for upstream):
+# Fork of Alpine main/gst-plugins-base (local change for the Pixel 6, not for upstream):
 # patch 0001 fixes the Snapshot crash on the second photo (eglTerminate on GTK's EGLDisplay).
 # Contributor: team/alpine-desktop <achill@achill.org>
 maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
 pkgname=gst-plugins-base
-pkgver=1.28.7
+pkgver=1.28.9
 pkgrel=100
 # NOTE: Upgrade together with the whole GStreamer suite &
 # only to even-numbered versions (e.g. 1.18.x, 1.20.x)!
@@ -39,6 +39,7 @@ makedepends="
 	"
 checkdepends="font-dejavu"
 source="https://gstreamer.freedesktop.org/src/gst-plugins-base/gst-plugins-base-$pkgver.tar.xz
+	loongarch.patch
 	0001-gl-egl-keep-the-EGLDisplay-of-a-foreign-wl_display.patch
 	"
 ldpath="/usr/lib/gstreamer-1.0"
@@ -52,6 +53,9 @@ arm*|x86|riscv64|s390x) options="$options !check" ;;
 esac
 
 # secfixes:
+#   1.28.9-r0:
+#     - CVE-2026-86476
+#     - CVE-2026-111183
 #   1.26.2-r0:
 #     - CVE-2025-47807
 #     - CVE-2025-47808
@@ -101,6 +105,7 @@ doc() {
 }
 
 sha512sums="
-f9ac8868970ff839d04bb6ea97b6e0eef98856637bc36c1afaa8785bfca371d9b7428db254a0007101b76791f872340f995d48077b8d35f446d3a81f0f046ed3  gst-plugins-base-1.28.7.tar.xz
+b1e7dacefd085365e4a94f12c90739806ab04f36663425ca487685aa2316759c411099713a41acb55860005b5f79dc890ef9b22e3c75c4f357dd728cb616ac1a  gst-plugins-base-1.28.9.tar.xz
+60bc5a524bdc30d45a2e84ecd8f69a9f3a3746e334a61e5b3e3a2bdd840f95b98a22ae53c0e318264121570419a957d9549a0dd3e26aeafeb192d06e6532424e  loongarch.patch
 4fabd8e46ada93f72a0e3bf858096736d2cc702b4f952c7f89a293d05ea6704acb0c6ee189f40daa26f405e2ca0a75ed6a3da9055d6bc3d836821c401918e741  0001-gl-egl-keep-the-EGLDisplay-of-a-foreign-wl_display.patch
 "

@@ -1,10 +1,11 @@
-# Fork of Alpine main/mesa 26.2.4-r1: Mali-G78 (gs101) for panfrost, local change for the Pixel 6
+# Fork of Alpine main/mesa: Mali-G78 (gs101) for panfrost, local change for the Pixel 6
 # local change for the Pixel 6: clang/libclc/spirv in the main makedepends, because pmbootstrap does not read makedepends from case blocks
 # Contributor: David Heidelberg <david@ixit.cz>
+# Contributor: team/alpine-desktop <achill@achill.org>
 maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
 pkgname=mesa
-pkgver=26.2.4
-pkgrel=101
+pkgver=26.3.2
+pkgrel=100
 pkgdesc="Mesa DRI OpenGL library"
 url="https://www.mesa3d.org"
 arch="all"
@@ -30,7 +31,7 @@ depends_dev="
 	"
 makedepends="
 	$depends_dev
-	clang23-dev
+	clang$_llvmver-dev
 	libclc-dev
 	spirv-llvm-translator-dev
 	binutils
@@ -59,6 +60,7 @@ makedepends="
 	py3-ply
 	py3-yaml
 	python3
+	venus-protocol
 	vulkan-loader-dev
 	wayland-dev
 	wayland-protocols
@@ -81,9 +83,8 @@ source="https://mesa.freedesktop.org/archive/mesa-${pkgver/_/-}.tar.xz
 	rustc-hash-$_rustc_hash_version.tar.gz::https://static.crates.io/crates/rustc-hash/rustc-hash-$_rustc_hash_version.crate
 	23575.patch
 	riscv64-tls.patch
-	llvm23.patch
 	9001-panfrost-mali-g78-gs101.patch
-"
+	"
 builddir="$srcdir/mesa-${pkgver/_/-}"
 options="!check" # TODO
 
@@ -427,7 +428,7 @@ _vulkan_layers() {
 }
 
 sha512sums="
-42e793561661a567e72c7324d071ab9f82d3a9f1e000827ed989b8d5fcc2cd16e50c02808d43465b3135c25a3cad77649ba0bf9e35d95b848f8fc8d8b9ce327c  mesa-26.2.4.tar.xz
+5310730e3f3e4b8c258667dc0d38cb363da9ba29898ab20f47616e229817ca023ba6b2e660abf4392f72911e3211320d36ead699d09a615b3316060cbfd3b31a  mesa-26.3.2.tar.xz
 3a793f0e5e773a7f7defc798a4c17ae9a40d715144632ea6cb0a8c785e14c4212046491df016bb9838281f8eaf327a79f01c1e2ac5f26785c028bc880faff9ee  paste-1.0.14.tar.gz
 1cdb7e22a35ae231d880c9420784c9acf97bda2db258b3d34aae5061dc1858449defe19a49e12c6a4173906aa72a4115059ac2db0fc760205fd2ab8b5b414434  proc-macro2-1.0.86.tar.gz
 c1e76c3c017e8554eebe309f8167fd56fce931981c06798aa85a0cc6d64a9cba6ab103f5a1324e69c6f9ca5dc47a8e31ff2e847850542748697afcd265b5939c  quote-1.0.33.tar.gz
@@ -436,6 +437,5 @@ bc1824e1e4452a40732fc69874d7e1a66f7803717a314790dcf48867eba34bc9441331ef031e3869
 87097d98d47f327d000041ab13acddc366f1500d9c3e5c82169c3358112c7a7c03701c9b3c2c81d9f9da65b7ebac1c479b179dfaf7c059cd0b929b4673e51084  rustc-hash-2.1.1.tar.gz
 91bdda3a4b5906963c8c0053ebb924b952dac3d50e66afee87a7abebf82141426b34dce7e1947fe18c54dedd33537792ec13a94504ff7ad890243507d57fdc88  23575.patch
 ce1887fb7d425b94c375a0547bee40c308809c01f5ce1bcddabcc69a7fcb445efb9d5f5c7bac49b2778ab40687c7bce204d278b0bf028d124c75e59083107fba  riscv64-tls.patch
-0ca39282aa42d0b10a5d88a49cc91aea94caa6a9785e7bf75071d101c09ec5debd63a4478053657e163c94007d765d1f05c98a12fe16ad044c3fc10ef1fc27e9  llvm23.patch
-e78d60c929c88911ac178a459174e0b2f6ac0ab976765db264bfe8c0e6eeb76101aa9988c617732e27fac8eb6d0a6df90a6580baeda9c9159ce1edf87a21b27e  9001-panfrost-mali-g78-gs101.patch
+b880ce733943ee308f16b94dd3adb43086d9d4c3a7235bc6df97e7026829744baefe0f83758fa70edcb1ce45c868f1765a2864a6d98f46f8bbf1fc88bf98a770  9001-panfrost-mali-g78-gs101.patch
 "
