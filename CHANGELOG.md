@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.0 (2026-12-18)
+
+- oriole-plasma 1.1.0: one PIN prompt after a login at the greeter (`oriole-lock-on-login` sets `LockOnStart=false`
+  for the user when greetd opened the session without automatic login); now depends on `kconfig` for `kwriteconfig6`.
+
 ## 1.10.0 (2026-12-18)
 
 - `tools/publish-repo.py`: builds the public apk repository [oriole-packages](https://github.com/Rocho-EL-Locho/oriole-packages)
