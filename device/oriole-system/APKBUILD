@@ -1,6 +1,6 @@
 # System services of the Google Pixel 6, built from https://github.com/Rocho-EL-Locho/oriole-system
 pkgname=oriole-system
-pkgver=1.0.0
+pkgver=1.1.0
 pkgrel=0
 pkgdesc="Google Pixel 6: suspend like Android, Wi-Fi recovery, charging display, boot marker, haptics calibration"
 url="https://github.com/Rocho-EL-Locho/oriole-system"
@@ -18,5 +18,5 @@ package() {
 }
 
 sha512sums="
-9292730e401405a20dc3eebf453f7721991e262895ea0d78a35e7b72326aa225c487dad70ce823d7200753d79405126f1d9b79ab47aeac8f1edc6332e1885bf7  oriole-system-1.0.0.tar.gz
+fe93e92361474bbf225e240ab56f7803dd20979cf447cc17f805d76bc22b28e200c7bf033f338420163416a592a1555fcfcf897060e11b2de289f492767ad0ed  oriole-system-1.1.0.tar.gz
 "

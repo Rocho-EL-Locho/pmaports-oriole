@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0 (2026-12-18)
+
+- oriole-system 1.1.0: new `oriole-upgrade` for safe system upgrades.
+
 ## 1.5.0 (2026-12-18)
 
 - libcamera r52: new subpackage `pipewire-spa-libcamera`, PipeWire's libcamera plugin built against our libcamera.
