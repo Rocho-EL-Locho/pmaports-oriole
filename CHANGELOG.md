@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 (2026-12-18)
+
+- Forks follow upstream: `tools/refresh-fork.py` regenerates a fork from the current upstream recipe plus our changes
+  (`fork.conf`, `fork.diff`), pkgrel = upstream + 100.
+- mesa 26.3.2-r100 (was 26.2.4-r101; the Mali-G78 patch refreshed for 26.3.2, `llvm23.patch` dropped like upstream),
+  gst-plugins-base 1.28.9-r100 (was 1.28.7-r100, includes two security fixes), networkmanager 1.58.0-r102 (follows
+  the postmarketOS rebuild r2).
+- Update watcher: with `--pull-requests` it regenerates a fork whose upstream moved and opens a pull request.
+
 ## 1.3.1 (2026-12-18)
 
 - Update watcher: talks to the GitHub API directly with a token from `~/.config/oriole-update-watch/github-token`

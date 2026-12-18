@@ -43,7 +43,12 @@ the unofficial port [pixel6-nura-postmarketos-unofficial](https://github.com/Roc
 | `gst-plugins-base` | keeps GTK's EGL display alive (second photo in Snapshot crashed) |
 | `networkmanager` | keeps the mobile data connection over suspend |
 
-Forks must be updated by hand when Alpine ships a new version, otherwise the change is lost.
+Each fork follows its upstream recipe. `forks/NAME/fork.conf` names the upstream recipe and our own files,
+`forks/NAME/fork.diff` holds our changes to the upstream APKBUILD. `tools/refresh-fork.py NAME` fetches the current
+upstream recipe, applies `fork.diff`, adds our files, sets pkgrel = upstream pkgrel + 100 (so the fork always wins over
+the same upstream version) and recomputes the checksums; if our changes no longer apply it stops and says where.
+The update watcher runs it on its own when upstream moves and opens a pull request here; building and checking on the
+phone stay with a person.
 
 phosh and gnome-settings-daemon are no longer forked (since 1.2.0): they only matter for the Phosh fallback session and
 now come unchanged from postmarketOS and Alpine. Plasma Mobile is the main shell.
@@ -74,7 +79,8 @@ systemd edition of postmarketOS edge). Files that exist only in the target, such
 
 `tools/update-watch.py` compares the recipes with upstream: Linux stable releases for the kernel, libcamera releases,
 the Alpine and postmarketOS versions of the forks, and KWin (the back gesture has to be rebuilt for each KWin version).
-With `--issues` it opens one issue per finding in the main project. It runs daily on the build machine:
+With `--issues` it opens one issue per finding in the main project; with `--pull-requests` it also regenerates a fork
+whose upstream moved and opens a pull request here. It runs daily on the build machine:
 
 ```sh
 cp tools/oriole-update-watch.{service,timer} ~/.config/systemd/user/
