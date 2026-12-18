@@ -1,0 +1,71 @@
+# pmaports-oriole
+
+Build recipes (APKBUILDs) for postmarketOS on the **Google Pixel 6** (`google-oriole`, Google Tensor gs101), used by
+the unofficial port [pixel6-nura-postmarketos-unofficial](https://github.com/Rocho-EL-Locho/pixel6-nura-postmarketos-unofficial).
+
+> [!IMPORTANT]
+> Code and text in this repository were written largely with AI (Claude). Nura and postmarketOS
+> [do not accept AI-generated contributions](https://docs.nura.eco/policies-and-processes/development/ai-policy.html):
+> do not submit anything from here to them, not even in parts or rewritten, and do not ask them for help with it.
+> This is not an official project of Nura, postmarketOS or Google. Issues and questions go to the
+> [main project](https://github.com/Rocho-EL-Locho/pixel6-nura-postmarketos-unofficial/issues).
+
+## Layout
+
+| Folder | Content |
+|---|---|
+| `device/` | the device package, the kernel and our own services, each built from a tagged release of its repository |
+| `forks/` | Alpine/postmarketOS packages with local changes for this phone (pkgrel ≥ 100, so normal rebuilds don't replace them) |
+| `tools/` | `install-into-pmaports.sh`: copies the recipes into a pmaports checkout |
+
+### Device, kernel and services
+
+| Package | Source |
+|---|---|
+| `device-google-oriole` | `deviceinfo`, kernel command line, initramfs modules |
+| `linux-postmarketos-gs101` | [linux-gs101](https://github.com/Rocho-EL-Locho/linux-gs101), [bcmdhd-gs101](https://github.com/Rocho-EL-Locho/bcmdhd-gs101), [cpif-gs101](https://github.com/Rocho-EL-Locho/cpif-gs101) |
+| `oriole-system` | [oriole-system](https://github.com/Rocho-EL-Locho/oriole-system): suspend, Wi-Fi recovery, charging mode, time |
+| `oriole-audio` | [oriole-audio](https://github.com/Rocho-EL-Locho/oriole-audio): speaker tuning, microphone, voice |
+| `oriole-gnss` | [oriole-gnss](https://github.com/Rocho-EL-Locho/oriole-gnss): GPS |
+| `oriole-sensors` | [oriole-sensors](https://github.com/Rocho-EL-Locho/oriole-sensors): sensors through the AoC |
+| `oriole-camera` | [oriole-camera](https://github.com/Rocho-EL-Locho/oriole-camera): exposure and autofocus services |
+| `oriole-modem` | [oriole-modem](https://github.com/Rocho-EL-Locho/oriole-modem): telephony, SMS, mobile data |
+| `oriole-fingerprint` | [oriole-fingerprint](https://github.com/Rocho-EL-Locho/oriole-fingerprint): fingerprint unlock |
+| `oriole-plasma`, `oriole-phosh` | [oriole-plasma](https://github.com/Rocho-EL-Locho/oriole-plasma), [oriole-phosh](https://github.com/Rocho-EL-Locho/oriole-phosh): settings of the two shells |
+| `plasma-mobile-back-gesture` | [plasma-mobile-back-gesture](https://github.com/Rocho-EL-Locho/plasma-mobile-back-gesture) |
+
+### Forks
+
+| Package | Why |
+|---|---|
+| `libcamera` | camera pipeline and image tuning for the three cameras (same patches as [libcamera-gs101](https://github.com/Rocho-EL-Locho/libcamera-gs101)) |
+| `mesa` | panfrost support for the Mali-G78 |
+| `gst-plugins-base` | keeps GTK's EGL display alive (second photo in Snapshot crashed) |
+| `gnome-settings-daemon` | display stays dark after a background wake-up; night light uses GeoClue only when needed |
+| `phosh` | suspend inhibitor only while the display is on |
+| `networkmanager` | keeps the mobile data connection over suspend |
+
+Forks must be updated by hand when Alpine ships a new version, otherwise the change is lost.
+
+## What is not here
+
+Packages with Google's files from the stock Android image are **not published**: the firmware packages
+(`firmware-google-oriole-*`) and the Android parts of the services (`oriole-*-android`: Samsung's modem programs,
+Google's GPS, camera and fingerprint libraries). `device-google-oriole` depends on them. Each service repository
+explains which files it needs and has a script to collect them from a factory image you downloaded yourself.
+
+## Use
+
+```sh
+git clone https://github.com/Rocho-EL-Locho/pmaports-oriole
+pmaports-oriole/tools/install-into-pmaports.sh "$(pmbootstrap config aports)"
+pmbootstrap build --arch aarch64 linux-postmarketos-gs101
+```
+
+The script copies `device/*` to `device/testing/`, `libcamera`, `mesa`, `gst-plugins-base` and
+`gnome-settings-daemon` to `temp/`, `phosh` and `networkmanager` to `extra-repos/systemd/` (the port uses the
+systemd edition of postmarketOS edge).
+
+## License
+
+The recipes are licensed under the GPL-3.0-or-later like pmaports (see `LICENSE`). Patches keep the license of the project they change.

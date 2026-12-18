@@ -1,0 +1,21 @@
+# Camera services of the Google Pixel 6, built from https://github.com/Rocho-EL-Locho/oriole-camera
+# The services themselves are built with the Android NDK and shipped in the private package oriole-camera-android;
+# this package installs the socket-activated systemd units.
+pkgname=oriole-camera
+pkgver=1.0.0
+pkgrel=0
+pkgdesc="Google Pixel 6: socket units for Google's gcam AE and PDAF services used by libcamera"
+url="https://github.com/Rocho-EL-Locho/oriole-camera"
+arch="noarch"
+license="GPL-3.0-or-later"
+replaces="gcam-google-oriole"
+source="$pkgname-$pkgver.tar.gz::https://github.com/Rocho-EL-Locho/oriole-camera/archive/refs/tags/v$pkgver.tar.gz"
+options="!check"
+
+package() {
+	make install DESTDIR="$pkgdir" PREFIX=/usr
+}
+
+sha512sums="
+8df8a2bf7057abcfadcbd1f1d8cdeba5fa1972b6dbc493cf61d2661e457a44426ad071e8e847294e510245a52babe5389190416704975d8d90c11a05b00c434b  oriole-camera-1.0.0.tar.gz
+"

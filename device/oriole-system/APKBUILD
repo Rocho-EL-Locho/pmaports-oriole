@@ -1,0 +1,22 @@
+# System services of the Google Pixel 6, built from https://github.com/Rocho-EL-Locho/oriole-system
+pkgname=oriole-system
+pkgver=1.0.0
+pkgrel=0
+pkgdesc="Google Pixel 6: suspend like Android, Wi-Fi recovery, charging display, boot marker, haptics calibration"
+url="https://github.com/Rocho-EL-Locho/oriole-system"
+arch="aarch64"
+license="GPL-3.0-or-later"
+depends="python3 py3-cairo tuned iw e2fsprogs-extra"
+# took these files over from the device package (r70 and older)
+replaces="device-google-oriole"
+checkdepends="python3"
+source="$pkgname-$pkgver.tar.gz::https://github.com/Rocho-EL-Locho/oriole-system/archive/refs/tags/v$pkgver.tar.gz"
+options="!check"	# tests need dbus/systemd parts that the build chroot lacks; run "make check" in the repository
+
+package() {
+	make install DESTDIR="$pkgdir" PREFIX=/usr
+}
+
+sha512sums="
+9292730e401405a20dc3eebf453f7721991e262895ea0d78a35e7b72326aa225c487dad70ce823d7200753d79405126f1d9b79ab47aeac8f1edc6332e1885bf7  oriole-system-1.0.0.tar.gz
+"

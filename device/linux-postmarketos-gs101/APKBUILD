@@ -1,0 +1,104 @@
+# Contributor: Lukas Timmermann <foss@timmermann.space>
+# Contributor: Ingo Reitz <9l@9lo.re>
+maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
+pkgname=linux-postmarketos-gs101
+pkgver=7.3.9
+pkgrel=324
+pkgdesc="Google gs101 (Pixel 6 Series) close-to-mainline kernel"
+arch="aarch64"
+_carch="arm64"
+_flavor="postmarketos-gs101"
+url="https://kernel.org"
+license="GPL-2.0-only"
+options="!strip !check !tracedeps pmb:cross-native pmb:kconfigcheck-community"
+makedepends="
+	bison
+	clang
+	elfutils-dev
+	findutils
+	flex
+	linux-headers
+	lld
+	llvm
+	lz4
+	openssl-dev
+	pahole
+	patch
+	perl
+	python3
+	zstd
+"
+
+# Source: https://github.com/Rocho-EL-Locho/linux-gs101 (Linux 7.3.9 + the gs101 parts of the postmarketOS SoC tree
+# tensor-master e8f42849 + our changes, one commit each), out-of-tree: Google's bcmdhd for the BCM4389 (Wi-Fi) from
+# bcmdhd-gs101 and Google's cpif (modem) from cpif-gs101, each with our changes.
+_config="config-$_flavor.$arch"
+_tag="$pkgver-r$pkgrel"
+_bcmdhd_ver="1.0"
+_cpif_ver="1.0"
+source="
+	linux-gs101-$_tag.tar.gz::https://github.com/Rocho-EL-Locho/linux-gs101/archive/refs/tags/v$_tag.tar.gz
+	bcmdhd-gs101-$_bcmdhd_ver.tar.gz::https://github.com/Rocho-EL-Locho/bcmdhd-gs101/archive/refs/tags/v$_bcmdhd_ver.tar.gz
+	cpif-gs101-$_cpif_ver.tar.gz::https://github.com/Rocho-EL-Locho/cpif-gs101/archive/refs/tags/v$_cpif_ver.tar.gz
+	$_config
+"
+builddir="$srcdir/linux-gs101-$_tag"
+_bcmdhd_dir="$srcdir/bcmdhd-gs101-$_bcmdhd_ver"
+_cpif_dir="$srcdir/cpif-gs101-$_cpif_ver"
+_outdir=".output"
+
+prepare() {
+	default_prepare
+	cp "$srcdir/config-$_flavor.$CARCH" .config
+	make ARCH="$_carch" LLVM=1 olddefconfig
+}
+
+build() {
+	unset LDFLAGS
+	make all Image.lz4 ARCH="$_carch" LLVM=1 \
+		KBUILD_BUILD_VERSION="$((pkgrel + 1 ))-postmarketOS"
+
+	# BCMDHD_ROOT explicitly: otherwise Kbuild derives it from $(src), which on 7.x is not the source directory
+	make -C "$builddir" ARCH="$_carch" LLVM=1 \
+		M="$_bcmdhd_dir" BCMDHD_ROOT="$_bcmdhd_dir" modules
+
+	# Google's modem driver
+	make -C "$builddir" ARCH="$_carch" LLVM=1 \
+		M="$_cpif_dir" CPIF_ROOT="$_cpif_dir" modules
+}
+
+package() {
+	install -Dm644 "$builddir/arch/$_carch/boot/vmlinuz.efi" \
+		"$pkgdir/boot/linux.efi"
+
+	install -Dm644 "$builddir/arch/$_carch/boot/Image.lz4" \
+		"$pkgdir/boot/vmlinuz"
+
+	make modules_install dtbs_install \
+		ARCH="$_carch" \
+		LLVM=1 \
+		INSTALL_PATH="$pkgdir"/boot \
+		INSTALL_MOD_PATH="$pkgdir"/usr \
+		INSTALL_MOD_STRIP=1 \
+		INSTALL_DTBS_PATH="$pkgdir"/boot/dtbs
+	make -C "$builddir" ARCH="$_carch" LLVM=1 \
+		M="$_bcmdhd_dir" BCMDHD_ROOT="$_bcmdhd_dir" \
+		INSTALL_MOD_PATH="$pkgdir"/usr INSTALL_MOD_STRIP=1 modules_install
+	make -C "$builddir" ARCH="$_carch" LLVM=1 \
+		M="$_cpif_dir" CPIF_ROOT="$_cpif_dir" \
+		INSTALL_MOD_PATH="$pkgdir"/usr INSTALL_MOD_STRIP=1 modules_install
+	# not loaded on their own: useless without the modem services (modprobe cpif loads them)
+	mkdir -p "$pkgdir"/usr/lib/modprobe.d
+	printf 'blacklist %s\n' cpif cpif_page shm_ipc boot_device_spi > "$pkgdir"/usr/lib/modprobe.d/oriole-modem.conf
+	rm -f "$pkgdir"/usr/lib/modules/*/build "$pkgdir"/usr/lib/modules/*/source
+
+	install -Dm644 "$builddir"/include/config/kernel.release \
+		"$pkgdir"/usr/share/kernel/$_flavor/kernel.release
+}
+
+sha512sums="
+2046dd4c0245f77177432519fa815625c491bdb269cd49ac4a2035fce0981ba4d99420e227b6cabbabb6527405d6dd4034975c250be5dced37da09ebae94e889  linux-gs101-7.3.9-r324.tar.gz
+06d4d49edbbc602a3be760b6e15891e8657bebce8d67253f89c1230b1ad45e2ba107887566cfee122c449d38d17e2838ab670bb20959616938ce929968cdcff6  bcmdhd-gs101-1.0.tar.gz
+b1487743c25dfca6e37b9d1bdf1eb3a08cb4a467a0aaa9ecba68bf9373f1c4af1191e5665c3cd84329e8bf854e58e84c84b36088b7ea0090bdb7a941a88b5f87  cpif-gs101-1.0.tar.gz
+df59b5cba653f1485b38f5ffa68cc68c936f8a33515c9aa50c418907962f16ea3c0d8e574682707362e455840ccb2f3df8fa58b1a8404bffb820b1fabede476c  config-postmarketos-gs101.aarch64
+"

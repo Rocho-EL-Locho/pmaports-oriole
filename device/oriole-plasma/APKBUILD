@@ -1,0 +1,20 @@
+# Plasma Mobile settings of the Google Pixel 6, built from https://github.com/Rocho-EL-Locho/oriole-plasma
+pkgname=oriole-plasma
+pkgver=1.0.0
+pkgrel=0
+pkgdesc="Google Pixel 6: Plasma Mobile settings (Android's auto-brightness curve as KWin's start curve, KWin options)"
+url="https://github.com/Rocho-EL-Locho/oriole-plasma"
+arch="noarch"
+license="GPL-3.0-or-later"
+depends="python3 oriole-sensors"
+replaces="device-google-oriole"
+source="$pkgname-$pkgver.tar.gz::https://github.com/Rocho-EL-Locho/oriole-plasma/archive/refs/tags/v$pkgver.tar.gz"
+options="!check"	# tests run in the repository ("make check")
+
+package() {
+	make install DESTDIR="$pkgdir" PREFIX=/usr
+}
+
+sha512sums="
+05b1d23dcfd2be20b37c9ae0b17283a57b1a27fc62af6a14920b7665f91da1f947b51adbf292b16a6697d9f650c69554ca862aaacdd4f8dd127b4774542a2521  oriole-plasma-1.0.0.tar.gz
+"

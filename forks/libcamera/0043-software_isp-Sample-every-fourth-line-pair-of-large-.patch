@@ -1,0 +1,34 @@
+From c8a1f22fbba8086bd7a89aa550050425807a527d Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Sun, 25 Oct 2026 19:10:39 +0100
+Subject: [PATCH] software_isp: Sample every fourth line pair of large sensors
+ (local)
+
+The statistics of the 12.5 MP GN1 took 26 ms per frame. With a window of
+2048 lines or more every fourth line pair still gives each exposure zone
+and thumbnail pixel more samples than the front camera gets.
+---
+ src/libcamera/software_isp/swstats_cpu.cpp | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/src/libcamera/software_isp/swstats_cpu.cpp b/src/libcamera/software_isp/swstats_cpu.cpp
+index 4a3d849..74555a4 100644
+--- a/src/libcamera/software_isp/swstats_cpu.cpp
++++ b/src/libcamera/software_isp/swstats_cpu.cpp
+@@ -697,6 +697,13 @@ void SwStatsCpu::setWindow(const Rectangle &window)
+ 	window_.width &= ~(patternSize_.width - 1);
+ 	window_.height &= ~(patternSize_.height - 1);
+ 
++	/*
++	 * Large sensors (the 12.5 MP GN1): every fourth line pair is plenty
++	 * for the grids and halves the CPU time (local).
++	 */
++	if (aeGrid_)
++		ySkipMask_ = window_.height >= 2048 ? 0x06 : 0x02;
++
+ 	setupAeGrid();
+ }
+ 
+-- 
+2.56.0
+

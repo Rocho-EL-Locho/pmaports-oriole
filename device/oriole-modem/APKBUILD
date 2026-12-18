@@ -1,0 +1,20 @@
+# Telephony of the Google Pixel 6, built from https://github.com/Rocho-EL-Locho/oriole-modem
+pkgname=oriole-modem
+pkgver=1.0.0
+pkgrel=0
+pkgdesc="Google Pixel 6: modem start, ModemManager-compatible service, LTE data, SMS, VoLTE calls, eSIM, headset"
+url="https://github.com/Rocho-EL-Locho/oriole-modem"
+arch="noarch"
+license="GPL-3.0-or-later"
+depends="python3 py3-gobject3 modemmanager mobile-broadband-provider-info iproute2 nftables setpriv lpac alsa-utils callaudiod py3-evdev oriole-audio"
+replaces="modem-google-oriole"
+source="$pkgname-$pkgver.tar.gz::https://github.com/Rocho-EL-Locho/oriole-modem/archive/refs/tags/v$pkgver.tar.gz"
+options="!check"	# tests run in the repository ("make check")
+
+package() {
+	make install DESTDIR="$pkgdir" PREFIX=/usr
+}
+
+sha512sums="
+7cfb739436f96c31d2ed4f27313747ddd4c5aac1788b43da4779a449d868484a6020f1b26fbf10596e80fd4e4dcda567cbf09c0fe7b16b77c12ac915f2f8a3a3  oriole-modem-1.0.0.tar.gz
+"

@@ -1,0 +1,21 @@
+# Audio of the Google Pixel 6, built from https://github.com/Rocho-EL-Locho/oriole-audio
+pkgname=oriole-audio
+pkgver=1.0.0
+pkgrel=0
+pkgdesc="Google Pixel 6: AoC sound card bring-up, Android's speaker tuning, voice-call processing, PulseAudio profile"
+url="https://github.com/Rocho-EL-Locho/oriole-audio"
+arch="aarch64"
+license="GPL-3.0-or-later"
+depends="python3 setpriv pulseaudio-utils alsa-utils"
+# took these files over from the device package (r71 and older) and klang-google-oriole
+replaces="device-google-oriole klang-google-oriole"
+source="$pkgname-$pkgver.tar.gz::https://github.com/Rocho-EL-Locho/oriole-audio/archive/refs/tags/v$pkgver.tar.gz"
+options="!check"	# tests run in the repository ("make check")
+
+package() {
+	make install DESTDIR="$pkgdir" PREFIX=/usr
+}
+
+sha512sums="
+52a5fe673b3fc2e5fa72097669dfbcd6515d39aa1fc1b009b71ddc4909105ae446176455462ba70432b09c2626e350f86629eb05395261832a697cbc177a9bd9  oriole-audio-1.0.0.tar.gz
+"

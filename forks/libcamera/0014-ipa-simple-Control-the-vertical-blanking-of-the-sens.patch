@@ -1,0 +1,141 @@
+From 3daa14b842a094b3d2201fce5b5b0c31c198fe10 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Sat, 24 Oct 2026 21:10:56 +0200
+Subject: [PATCH 14/15] ipa: simple: Control the vertical blanking of the
+ sensor (local)
+
+The frame length bounds the exposure. Give the IPA the vertical blanking
+range of the configured mode and the margin the sensor keeps between
+exposure and frame length, and let it send V4L2_CID_VBLANK along with the
+exposure and gain.
+
+The pipeline handler registers the control as a priority write in the
+delayed controls. Without a frame start event the controls are written
+directly; the sensor checks the exposure against the limit of the current
+frame length, so write a new vertical blanking on its own first.
+---
+ src/ipa/simple/ipa_context.h             | 11 +++++++++++
+ src/ipa/simple/soft_simple.cpp           | 23 +++++++++++++++++++++++
+ src/libcamera/pipeline/simple/simple.cpp | 15 +++++++++++++++
+ 3 files changed, 49 insertions(+)
+
+diff --git a/src/ipa/simple/ipa_context.h b/src/ipa/simple/ipa_context.h
+index 8ccfacb..8b4a9d7 100644
+--- a/src/ipa/simple/ipa_context.h
++++ b/src/ipa/simple/ipa_context.h
+@@ -29,6 +29,15 @@ struct IPASessionConfiguration {
+ 		int32_t exposureMin, exposureMax;
+ 		double againMin, againMax, again10, againMinStep;
+ 		utils::Duration lineDuration;
++		/*
++		 * Frame length in lines (output height + vertical blanking)
++		 * of the sensor mode, the exposure stays exposureMargin lines
++		 * below it. vblank is only set if the sensor has the control.
++		 */
++		std::optional<int32_t> vblankDefault;
++		int32_t vblankMax;
++		int32_t frameLengthDefault;
++		int32_t exposureMargin;
+ 	} agc;
+ 	struct {
+ 		std::optional<uint8_t> level;
+@@ -39,6 +48,7 @@ struct IPAActiveState {
+ 	struct {
+ 		int32_t exposure;
+ 		double again;
++		int32_t vblank;
+ 		bool valid;
+ 	} agc;
+ 
+@@ -69,6 +79,7 @@ struct IPAFrameContext : public FrameContext {
+ 	struct {
+ 		int32_t exposure;
+ 		double gain;
++		int32_t vblank;
+ 	} sensor;
+ 
+ 	RGB<float> gains;
+diff --git a/src/ipa/simple/soft_simple.cpp b/src/ipa/simple/soft_simple.cpp
+index a30ae40..fb7d53b 100644
+--- a/src/ipa/simple/soft_simple.cpp
++++ b/src/ipa/simple/soft_simple.cpp
+@@ -219,6 +219,23 @@ int IPASoftSimple::configure(const IPAConfigInfo &configInfo)
+ 
+ 	context_.configuration.agc.lineDuration =
+ 		context_.sensorInfo.minLineLength * 1.0s / context_.sensorInfo.pixelRate;
++
++	/*
++	 * With vertical blanking control the AGC can make the frames longer in
++	 * the dark. The sensor keeps the exposure a margin below the frame
++	 * length; derive it from the limits of the configured mode.
++	 */
++	const auto vblankInfo = sensorInfoMap_.find(V4L2_CID_VBLANK);
++	if (vblankInfo != sensorInfoMap_.end()) {
++		int32_t vblank = vblankInfo->second.def().get<int32_t>();
++		context_.configuration.agc.vblankDefault = vblank;
++		context_.configuration.agc.vblankMax = vblankInfo->second.max().get<int32_t>();
++		context_.configuration.agc.frameLengthDefault =
++			context_.sensorInfo.outputSize.height + vblank;
++		context_.configuration.agc.exposureMargin =
++			context_.configuration.agc.frameLengthDefault -
++			exposureInfo.max().get<int32_t>();
++	}
+ 	context_.configuration.agc.exposureMin = exposureInfo.min().get<int32_t>();
+ 	context_.configuration.agc.exposureMax = exposureInfo.max().get<int32_t>();
+ 	if (!context_.configuration.agc.exposureMin) {
+@@ -322,6 +339,10 @@ void IPASoftSimple::processStats(const uint32_t frame,
+ 		sensorControls.get(V4L2_CID_EXPOSURE).get<int32_t>();
+ 	int32_t again = sensorControls.get(V4L2_CID_ANALOGUE_GAIN).get<int32_t>();
+ 	frameContext.sensor.gain = camHelper_ ? camHelper_->gain(again) : again;
++	if (context_.configuration.agc.vblankDefault)
++		frameContext.sensor.vblank = sensorControls.contains(V4L2_CID_VBLANK)
++						     ? sensorControls.get(V4L2_CID_VBLANK).get<int32_t>()
++						     : *context_.configuration.agc.vblankDefault;
+ 
+ 	/*
+ 	 * Statistics are gathered every kStatPerNumFrames frames
+@@ -349,6 +370,8 @@ void IPASoftSimple::processStats(const uint32_t frame,
+ 	ctrls.set(V4L2_CID_EXPOSURE, frameContext.sensor.exposure);
+ 	ctrls.set(V4L2_CID_ANALOGUE_GAIN,
+ 		  static_cast<int32_t>(camHelper_ ? camHelper_->gainCode(againNew) : againNew));
++	if (context_.configuration.agc.vblankDefault)
++		ctrls.set(V4L2_CID_VBLANK, frameContext.sensor.vblank);
+ 
+ 	setSensorControls.emit(ctrls);
+ }
+diff --git a/src/libcamera/pipeline/simple/simple.cpp b/src/libcamera/pipeline/simple/simple.cpp
+index 02b6bf4..be8bc11 100644
+--- a/src/libcamera/pipeline/simple/simple.cpp
++++ b/src/libcamera/pipeline/simple/simple.cpp
+@@ -571,6 +571,12 @@ SimpleCameraData::SimpleCameraData(SimplePipelineHandler *pipe,
+ 		{ V4L2_CID_ANALOGUE_GAIN, { delays.gainDelay, false } },
+ 		{ V4L2_CID_EXPOSURE, { delays.exposureDelay, false } },
+ 	};
++	/*
++	 * The vertical blanking sets the frame length and with it the exposure
++	 * limit: write it ahead of the exposure.
++	 */
++	if (sensor_->controls().count(V4L2_CID_VBLANK))
++		params[V4L2_CID_VBLANK] = { delays.vblankDelay, true };
+ 	delayedCtrls_ = std::make_unique<DelayedControls>(sensor_->device(), params);
+ 
+ 	LOG(SimplePipeline, Debug)
+@@ -1054,6 +1060,15 @@ void SimpleCameraData::setSensorControls(const ControlList &sensorControls)
+ 	 * Both problems should be fixed.
+ 	 */
+ 	if (!frameStartEmitter_) {
++		/*
++		 * The exposure is checked against the limit of the current
++		 * frame length: write a new vertical blanking on its own first.
++		 */
++		if (sensorControls.contains(V4L2_CID_VBLANK)) {
++			ControlList vblank(sensor_->controls());
++			vblank.set(V4L2_CID_VBLANK, sensorControls.get(V4L2_CID_VBLANK));
++			sensor_->setControls(&vblank);
++		}
+ 		ControlList ctrls(sensorControls);
+ 		sensor_->setControls(&ctrls);
+ 	}
+-- 
+2.56.0
+

@@ -1,0 +1,49 @@
+From 2a318e94e4573bcf32501b7af0791b0dd8c2a09c Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Sun, 25 Oct 2026 10:46:44 +0100
+Subject: [PATCH] ipa: simple: lsc: Fade out only the luminance part at high
+ gain (local)
+
+Keep the colour ratios of the lens shading correction in the dark, so
+that the corners stay neutral; only the green (luminance) gain fades
+towards one.
+---
+ src/ipa/simple/algorithms/lsc.cpp | 13 +++++++++----
+ 1 file changed, 9 insertions(+), 4 deletions(-)
+
+diff --git a/src/ipa/simple/algorithms/lsc.cpp b/src/ipa/simple/algorithms/lsc.cpp
+index fc042a1..abe3b06 100644
+--- a/src/ipa/simple/algorithms/lsc.cpp
++++ b/src/ipa/simple/algorithms/lsc.cpp
+@@ -46,8 +46,9 @@ constexpr float kStrengthThreshold = 0.02f;
+  * At configure time the tables are resampled to the part of the pixel array
+  * the sensor mode reads out. Per frame the table is interpolated by the
+  * colour temperature of the AWB. Towards high analogue gain (dark scenes) the
+- * correction fades out between gainFadeStart and gainFadeEnd, it would mainly
+- * amplify the noise in the corners there.
++ * luminance part of the correction fades out between gainFadeStart and
++ * gainFadeEnd, it would mainly amplify the noise in the corners there; the
++ * colour part stays.
+  */
+ int Lsc::init([[maybe_unused]] IPAContext &context, const ValueNode &tuningData)
+ {
+@@ -195,10 +196,14 @@ void Lsc::prepare(IPAContext &context,
+ 				     ? 0.0f
+ 				     : static_cast<float>(ct - lo.ct) / (hi.ct - lo.ct);
+ 
+-	const RGB<float> one{ { 1.0f, 1.0f, 1.0f } };
++	/*
++	 * Fade out only the luminance part (the green gain) and keep the
++	 * colour ratios: the corners stay neutral in the dark.
++	 */
+ 	for (size_t i = 0; i < params->lscGains.size(); i++) {
+ 		RGB<float> g = lo.gains[i] * (1.0f - lambda) + hi.gains[i] * lambda;
+-		params->lscGains[i] = one + (g - one) * strength;
++		const float luminance = 1.0f + (g.g() - 1.0f) * strength;
++		params->lscGains[i] = g * (luminance / g.g());
+ 	}
+ 
+ 	/* 0 means no correction for the debayer. */
+-- 
+2.56.0
+

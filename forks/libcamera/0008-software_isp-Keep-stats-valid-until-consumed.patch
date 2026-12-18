@@ -1,0 +1,52 @@
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Subject: [PATCH] software_isp: Keep statistics valid until the IPA consumed them (local)
+
+With the GPU debayer the next frame (without statistics) cleared the
+shared valid flag before the IPA handled statsReady, so the AGC never
+ran and the Pixel 6 front camera preview stayed dark. Only set the flag
+in SwStatsCpu and let the IPA decide validity by frame number.
+
+Local postmarketOS-device patch for the Google Pixel 6; not for upstream.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+--- a/src/libcamera/software_isp/swstats_cpu.cpp
++++ b/src/libcamera/software_isp/swstats_cpu.cpp
+@@ -418,7 +418,15 @@
+ 		sharedStats_->sum_ >>= sumShift_;
+ 	}
+ 
+-	sharedStats_->valid = valid;
++	/*
++	 * Only ever set the flag: a frame without statistics must not clear
++	 * it before the IPA has consumed the previous statistics. The IPA
++	 * handles statsReady asynchronously; with the GPU debayer the next
++	 * frame finished first and the AGC never saw valid statistics. The
++	 * IPA checks the frame number itself.
++	 */
++	if (valid)
++		sharedStats_->valid = true;
+ 	statsReady.emit(frame, bufferId);
+ }
+ 
+--- a/src/ipa/simple/soft_simple.cpp
++++ b/src/ipa/simple/soft_simple.cpp
+@@ -306,9 +306,17 @@
+ 	int32_t again = sensorControls.get(V4L2_CID_ANALOGUE_GAIN).get<int32_t>();
+ 	frameContext.sensor.gain = camHelper_ ? camHelper_->gain(again) : again;
+ 
++	/*
++	 * Statistics are gathered every kStatPerNumFrames frames
++	 * (SwStatsCpu); the shared flag stays set, so decide by frame number.
++	 */
++	static constexpr uint32_t kStatPerNumFrames = 4;
++	SwIspStats stats = *stats_;
++	stats.valid = stats_->valid && !(frame % kStatPerNumFrames);
++
+ 	ControlList metadata(controls::controls);
+ 	for (const auto &algo : algorithms())
+-		algo->process(context_, frame, frameContext, stats_, metadata);
++		algo->process(context_, frame, frameContext, &stats, metadata);
+ 	metadataReady.emit(frame, metadata);
+ 
+ 	/* Sanity check */
