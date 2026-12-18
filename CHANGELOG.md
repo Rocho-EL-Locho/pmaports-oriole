@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.0 (2026-12-18)
+
+- Kernel r326 (linux-gs101 v7.3.9-r326): writable UFS boot LU for A/B switching from Linux; the package saves the
+  modules of the running kernel before an upgrade (`pre-upgrade`) and a trigger tries to put them back.
+- oriole-system 1.3.0: `oriole-kernel-update` switches the slot like Android (devinfo plus boot LU) and puts back the
+  modules of the running kernel. Kernel updates go through `oriole-upgrade`, which calls it.
+- Checked on the phone: kernel written into the other slot, switched from Linux without fastboot, the old kernel in the
+  other slot still boots with its kept modules.
+
 ## 1.8.0 (2026-12-18)
 
 - Kernel r325 (same code as tag v7.3.9-r324): every build has its own module folder (`7.3.9-gs101-r325`), and the
