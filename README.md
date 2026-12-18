@@ -57,9 +57,9 @@ now come unchanged from postmarketOS and Alpine. Plasma Mobile is the main shell
 
 Packages with Google's files from the stock Android image are **not published**: the firmware packages
 (`firmware-google-oriole-*`) and the Android parts of the services (`oriole-*-android`: Samsung's modem programs,
-Google's GPS, camera and fingerprint libraries). `device-google-oriole` depends on them. The libcamera fork also needs
-three tuning files derived from Google's camera tuning, `imx355.yaml`, `imx386.yaml` and `s5kgn1.yaml`; they are not
-included either. Each service repository
+Google's GPS, camera and fingerprint libraries). `device-google-oriole` depends on them. The tuning files of the three
+cameras (`imx355.yaml`, `imx386.yaml`, `s5kgn1.yaml`) are derived from Google's camera tuning; since libcamera r53
+they belong to `oriole-camera-android`, so libcamera itself can be shared. Each service repository
 explains which files it needs; take them from the [factory image](https://developers.google.com/android/images)
 `CP3A.261005.002.A1` for oriole yourself and package them privately.
 
@@ -73,7 +73,7 @@ pmbootstrap build --arch aarch64 linux-postmarketos-gs101
 
 The script copies (and overwrites) `device/*` to `device/testing/`, `libcamera`, `mesa` and `gst-plugins-base` to
 `temp/`, `networkmanager` to `extra-repos/systemd/` (the port uses the
-systemd edition of postmarketOS edge). Files that exist only in the target, such as the private tuning files, are kept.
+systemd edition of postmarketOS edge). Files that exist only in the target are kept.
 
 ## Update watcher
 

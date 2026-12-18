@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.0 (2026-12-18)
+
+- libcamera r53: without the three tuning files of the Pixel 6 cameras, which are derived from Google's camera tuning;
+  the private package `oriole-camera-android` installs them now. libcamera can be shared in a public repository.
+
 ## 1.6.0 (2026-12-18)
 
 - oriole-system 1.1.0: new `oriole-upgrade` for safe system upgrades.
