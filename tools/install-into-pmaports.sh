@@ -10,5 +10,5 @@ copy() {	# copy <package folder> <target folder>; files that exist only in the t
 	echo "$(basename "$1") -> ${2#"$dst"/}"
 }
 for p in "$here"/device/*/; do copy "${p%/}" "$dst/device/testing"; done
-for p in libcamera mesa gst-plugins-base gnome-settings-daemon; do copy "$here/forks/$p" "$dst/temp"; done
-for p in phosh networkmanager; do copy "$here/forks/$p" "$dst/extra-repos/systemd"; done
+for p in libcamera mesa gst-plugins-base; do copy "$here/forks/$p" "$dst/temp"; done
+for p in networkmanager; do copy "$here/forks/$p" "$dst/extra-repos/systemd"; done

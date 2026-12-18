@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (2026-12-18)
+
+- Dropped the phosh and gnome-settings-daemon forks. They only matter for the Phosh fallback session; the phone now
+  uses phosh 0.59 from postmarketOS and gnome-settings-daemon 51.1 from Alpine and gets their updates again. In Phosh,
+  logind waits up to 5 s after a background wake-up again, and the display may briefly turn on after one.
+
 ## 1.1.0 (2026-12-18)
 
 - libcamera r51: built from the tag v0.7.2-r50 of [libcamera-gs101](https://github.com/Rocho-EL-Locho/libcamera-gs101)

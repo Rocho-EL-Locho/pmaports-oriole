@@ -41,11 +41,12 @@ the unofficial port [pixel6-nura-postmarketos-unofficial](https://github.com/Roc
 | `libcamera` | camera pipeline and image tuning for the three cameras (same patches as [libcamera-gs101](https://github.com/Rocho-EL-Locho/libcamera-gs101)) |
 | `mesa` | panfrost support for the Mali-G78 |
 | `gst-plugins-base` | keeps GTK's EGL display alive (second photo in Snapshot crashed) |
-| `gnome-settings-daemon` | display stays dark after a background wake-up; night light uses GeoClue only when needed |
-| `phosh` | suspend inhibitor only while the display is on |
 | `networkmanager` | keeps the mobile data connection over suspend |
 
 Forks must be updated by hand when Alpine ships a new version, otherwise the change is lost.
+
+phosh and gnome-settings-daemon are no longer forked (since 1.2.0): they only matter for the Phosh fallback session and
+now come unchanged from postmarketOS and Alpine. Plasma Mobile is the main shell.
 
 ## What is not here
 
@@ -65,8 +66,8 @@ pmaports-oriole/tools/install-into-pmaports.sh "$(pmbootstrap config aports)"
 pmbootstrap build --arch aarch64 linux-postmarketos-gs101
 ```
 
-The script copies (and overwrites) `device/*` to `device/testing/`, `libcamera`, `mesa`, `gst-plugins-base` and
-`gnome-settings-daemon` to `temp/`, `phosh` and `networkmanager` to `extra-repos/systemd/` (the port uses the
+The script copies (and overwrites) `device/*` to `device/testing/`, `libcamera`, `mesa` and `gst-plugins-base` to
+`temp/`, `networkmanager` to `extra-repos/systemd/` (the port uses the
 systemd edition of postmarketOS edge). Files that exist only in the target, such as the private tuning files, are kept.
 
 ## License
