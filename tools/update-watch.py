@@ -248,8 +248,9 @@ def fork_pull_request(name, ver):
     with tempfile.TemporaryDirectory() as tmp:
         wt = os.path.join(tmp, "wt")
         r = git("worktree", "add", "-q", "-B", branch, wt, "FETCH_HEAD")
-        if r.returncode:
-            return "Could not prepare a branch: " + r.stderr.strip()
+        if r.returncode or not os.path.exists(os.path.join(wt, "tools", "refresh-fork.py")):
+            git("worktree", "remove", "--force", wt)
+            return "Could not prepare a branch with tools/refresh-fork.py: " + r.stderr.strip()
         try:
             rf = subprocess.run([sys.executable, os.path.join(wt, "tools", "refresh-fork.py"), name], cwd=wt,
                                 capture_output=True, text=True)
