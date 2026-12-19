@@ -3,7 +3,7 @@
 maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
 pkgname=linux-postmarketos-gs101
 pkgver=7.3.9
-pkgrel=327
+pkgrel=328
 pkgdesc="Google gs101 (Pixel 6 Series) close-to-mainline kernel"
 arch="aarch64"
 _carch="arm64"

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.4 (2026-12-19)
+
+- `linux-postmarketos-gs101` r328: rebuild of the unchanged source `v7.3.9-r327`. It gives the phone a new kernel
+  release (own module folder) to check a kernel update through the A/B slots on an encrypted root.
+
 ## 1.15.3 (2026-12-19)
 
 - `oriole-modem` 1.0.1: replays the journal of the `persist` working copy before the read-only mount, so the modem
