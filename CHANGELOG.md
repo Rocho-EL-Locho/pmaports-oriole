@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.12.0 (2026-12-19)
+
+- libcamera r54: libcamera 0.8.0 with our patches (libcamera-gs101 v0.8.0-r54). The software ISP IPA is called
+  `softisp` since 0.8.0, so the generic tuning files go to `/usr/share/libcamera/ipa/softisp/`. The tuning files of
+  the three Pixel 6 cameras come from `oriole-camera-android` r2 (oriole-android-parts 1.2.0), which installs them
+  there as well; with the older `oriole-camera-android` the cameras run without their tuning.
+- Checked on the phone: all three cameras stream with `cam` (auto exposure, white balance, autofocus of the main camera),
+  PipeWire lists them through the rebuilt `pipewire-spa-libcamera`, the front camera gives the same image as with r53.
+
 ## 1.11.1 (2026-12-18)
 
 - oriole-plasma: shorter `pkgdesc` (abuild refuses more than 128 characters, 1.11.0 did not build).
