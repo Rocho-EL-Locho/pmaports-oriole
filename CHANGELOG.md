@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.16.1 (2026-12-19)
+
+- `oriole-fde` 0.1.3: throttle times of the Titan M2 as 64-bit values (from the 16th failed attempt the wait no longer
+  fits into 32 bits), long waits shown in minutes, hours or days, `oriole-weaver timeout SLOT`.
+
 ## 1.16.0 (2026-12-19)
 
 - `oriole-system` 1.4.0: a rebuilt initramfs (new mkinitfs hook, kernel command line) now also reaches the phone through
