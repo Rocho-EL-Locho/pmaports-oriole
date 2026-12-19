@@ -1,0 +1,25 @@
+# Disk encryption of the Google Pixel 6, built from https://github.com/Rocho-EL-Locho/oriole-fde
+pkgname=oriole-fde
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="Google Pixel 6: disk encryption like Android (UFS inline encryption, PIN protected by the Titan M2)"
+url="https://github.com/Rocho-EL-Locho/oriole-fde"
+arch="aarch64"
+license="GPL-3.0-or-later"
+# needs linux-postmarketos-gs101 >= 7.3.9-r327 (/dev/gsc0, FMP); no version in depends (pmbootstrap resolves none)
+depends="unl0kr cryptsetup blkid"
+makedepends="cryptsetup-dev lvm2-dev openssl-dev"
+source="$pkgname-$pkgver.tar.gz::https://github.com/Rocho-EL-Locho/oriole-fde/archive/refs/tags/v$pkgver.tar.gz"
+options="!check" # make check only compiles with -Werror and runs sh -n; no runtime tests without the hardware
+
+build() {
+	make CC="${CC:-gcc}" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS"
+}
+
+package() {
+	make install DESTDIR="$pkgdir" PREFIX=/usr
+}
+
+sha512sums="
+c8437cd283c3af4fe310a45a66e9eb941bc9b8d594eb58465afe6f01e5fc0415387078943b83021118f3d6000b87cec380e3a17338d0a123a536fa5942d3bd07  oriole-fde-0.1.0.tar.gz
+"

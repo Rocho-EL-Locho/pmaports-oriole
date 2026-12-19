@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.15.0 (2026-12-19)
+
+- New package `oriole-fde` 0.1.0 (from [oriole-fde](https://github.com/Rocho-EL-Locho/oriole-fde)): disk encryption
+  like Android. The root partition is a LUKS2 container whose data goes through the UFS inline crypto engine; the PIN
+  is protected by Weaver in the Titan M2. Its mkinitfs hook unlocks the root with unl0kr before postmarketOS would try
+  `cryptsetup open`, and shows the charging display when the phone was powered off on the cable. Without such a
+  container nothing changes. Needs kernel r327 or later.
+
 ## 1.14.0 (2026-12-19)
 
 - Kernel r327 (linux-gs101 v7.3.9-r327): `/dev/gsc0` for the Titan M2 security chip, and the UFS inline crypto engine
