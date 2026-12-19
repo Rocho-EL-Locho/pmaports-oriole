@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.3 (2026-12-19)
+
+- `oriole-modem` 1.0.1: replays the journal of the `persist` working copy before the read-only mount, so the modem
+  also starts when the template was taken from a `persist` partition that had not been unmounted cleanly.
+
 ## 1.15.2 (2026-12-19)
 
 - `oriole-fde` 0.1.1: `cryptsetup` stand-in for the initramfs, so that the postmarketOS init switches to
