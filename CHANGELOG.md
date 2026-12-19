@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.13.0 (2026-12-19)
+
+- New fork `qt6-qtsvg` 6.12.1-r100: QtSvg does not support `<clipPath>` and drew the content of such unsupported
+  elements as normal shapes. Recent GNOME app icons (Snapshot, Loupe, Decibels, Phosh mobile settings, many Adwaita
+  icons) keep a `<clipPath>` with a plain rectangle outside of `<defs>`, which showed as a black square in Plasma.
+  The patch skips the whole subtree of an unknown element, except `<a>`. Checked with 3007 icons: only the 30 affected
+  icons change, all of them to the correct image. The update watcher follows the fork; Alpine's next Qt release
+  replaces it until the fork is regenerated.
+
 ## 1.12.0 (2026-12-19)
 
 - libcamera r54: libcamera 0.8.0 with our patches (libcamera-gs101 v0.8.0-r54). The software ISP IPA is called

@@ -42,6 +42,7 @@ the unofficial port [pixel6-nura-postmarketos-unofficial](https://github.com/Roc
 | `mesa` | panfrost support for the Mali-G78 |
 | `gst-plugins-base` | keeps GTK's EGL display alive (second photo in Snapshot crashed) |
 | `networkmanager` | keeps the mobile data connection over suspend |
+| `qt6-qtsvg` | does not draw the content of unsupported SVG elements (the `<clipPath>` of recent GNOME app icons showed as a black square in Plasma) |
 
 Each fork follows its upstream recipe. `forks/NAME/fork.conf` names the upstream recipe and our own files,
 `forks/NAME/fork.diff` holds our changes to the upstream APKBUILD. `tools/refresh-fork.py NAME` fetches the current
@@ -71,7 +72,7 @@ pmaports-oriole/tools/install-into-pmaports.sh "$(pmbootstrap config aports)"
 pmbootstrap build --arch aarch64 linux-postmarketos-gs101
 ```
 
-The script copies (and overwrites) `device/*` to `device/testing/`, `libcamera`, `mesa` and `gst-plugins-base` to
+The script copies (and overwrites) `device/*` to `device/testing/`, `libcamera`, `mesa`, `gst-plugins-base` and `qt6-qtsvg` to
 `temp/`, `networkmanager` to `extra-repos/systemd/` (the port uses the
 systemd edition of postmarketOS edge). Files that exist only in the target are kept.
 

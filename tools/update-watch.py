@@ -11,7 +11,7 @@
 Checks
 - linux-postmarketos-gs101: a newer release in the same stable series on kernel.org, and a newer stable series;
 - libcamera: a newer libcamera release tag than the one libcamera-gs101 is based on;
-- forks (mesa, gst-plugins-base, networkmanager): a newer version in the Alpine/postmarketOS repositories than the one
+- forks (mesa, gst-plugins-base, networkmanager, qt6-qtsvg): a newer version in the Alpine/postmarketOS repositories than the one
   the fork is based on (Alpine replaces the fork on the next `apk upgrade`, or the fork misses fixes);
 - plasma-mobile-back-gesture: a new KWin version, because the KWin plugin has to be rebuilt for each KWin version;
 - PipeWire: a newer version than the one the camera plugin in forks/libcamera is built from.
@@ -49,7 +49,8 @@ INDEXES = [
     "http://mirror.postmarketos.org/postmarketos/main",
     "http://mirror.postmarketos.org/postmarketos/extra-repos/systemd/main",
 ]
-FORKS = {"mesa": "forks/mesa", "gst-plugins-base": "forks/gst-plugins-base", "networkmanager": "forks/networkmanager"}
+FORKS = {"mesa": "forks/mesa", "gst-plugins-base": "forks/gst-plugins-base", "networkmanager": "forks/networkmanager",
+         "qt6-qtsvg": "forks/qt6-qtsvg"}
 
 
 def get(url):
