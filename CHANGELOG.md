@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.16.0 (2026-12-19)
+
+- `oriole-system` 1.4.0: a rebuilt initramfs (new mkinitfs hook, kernel command line) now also reaches the phone through
+  the inactive A/B slot, not only a new kernel.
+
 ## 1.15.5 (2026-12-19)
 
 - `oriole-fde` 0.1.2: a PIN is 4 to 16 digits; any other input is only tried as the recovery passphrase, so typing it
