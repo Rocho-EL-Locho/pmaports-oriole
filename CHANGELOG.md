@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.15.1 (2026-12-19)
+
+- `oriole-fingerprint` r1 and `oriole-modem` r1: declare the files they take over from other packages
+  (`replaces`), so that a fresh install does not stop with "trying to overwrite": `oriole-fingerprint` owns
+  `/etc/pam.d/kde-fingerprint` (kscreenlocker) and the modified lock screen `BottomIconIndicator.qml` (plasma-mobile),
+  `oriole-modem` owns the D-Bus activation file `org.mobian_project.CallAudio.service` (callaudiod). Found by
+  installing all packages into a new image.
+
 ## 1.15.0 (2026-12-19)
 
 - New package `oriole-fde` 0.1.0 (from [oriole-fde](https://github.com/Rocho-EL-Locho/oriole-fde)): disk encryption
