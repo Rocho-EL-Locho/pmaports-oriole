@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.14.0 (2026-12-19)
+
+- Kernel r327 (linux-gs101 v7.3.9-r327): `/dev/gsc0` for the Titan M2 security chip, and the UFS inline crypto engine
+  (FMP) is enabled: `BLK_INLINE_ENCRYPTION` (with the software fallback), `SCSI_UFS_CRYPTO` and `DM_INLINECRYPT`.
+  Nothing uses it yet; it is the base for disk encryption with the PIN protected by the Titan M2 (Weaver), like
+  Android. Checked on a Pixel 6: FMP and dm-crypt give identical data, also after deep sleep; FMP writes about 2x
+  and reads about 2x faster than dm-crypt, without CPU load.
+
 ## 1.13.0 (2026-12-19)
 
 - New fork `qt6-qtsvg` 6.12.1-r100: QtSvg does not support `<clipPath>` and drew the content of such unsupported
