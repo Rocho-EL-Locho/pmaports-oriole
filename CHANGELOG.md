@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.2 (2026-12-19)
+
+- `oriole-fde` 0.1.1: `cryptsetup` stand-in for the initramfs, so that the postmarketOS init switches to
+  `/dev/mapper/root` after the hook opened it; the root must not be listed in `/etc/crypttab`.
+
 ## 1.15.1 (2026-12-19)
 
 - `oriole-fingerprint` r1 and `oriole-modem` r1: declare the files they take over from other packages
