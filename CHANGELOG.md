@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.5 (2026-12-19)
+
+- `oriole-fde` 0.1.2: a PIN is 4 to 16 digits; any other input is only tried as the recovery passphrase, so typing it
+  no longer counts as a failed attempt on the Weaver slot of the PIN.
+
 ## 1.15.4 (2026-12-19)
 
 - `linux-postmarketos-gs101` r328: rebuild of the unchanged source `v7.3.9-r327`. It gives the phone a new kernel
