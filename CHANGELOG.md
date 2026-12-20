@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.18.0 (2026-12-20)
+
+- `networkmanager` fork r103: while a device stays up across suspend (keep-on-suspend or Wake-on-WLAN), the global
+  state stays as it is instead of ASLEEP, like Android. Before, every resume looked like a new network to applications:
+  KDE Connect announced itself again, its peers reconnected and woke the phone every few seconds.
+- `tools/refresh-fork.py`: for the same upstream version pkgrel never drops below the fork's own (a local patch change
+  raises it above upstream + 100).
+
 ## 1.17.0 (2026-12-20)
 
 - `linux-postmarketos-gs101` r330 with bcmdhd-gs101 1.1 and cpif-gs101 1.1: the Wi-Fi and modem interfaces hang below

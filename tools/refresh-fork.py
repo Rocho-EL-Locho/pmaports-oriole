@@ -112,6 +112,9 @@ def refresh(name, check_only=False):
         cur_ver = var(cur_text, "pkgver").replace("$_pkgver", var(cur_text, "_pkgver") or "")
         cur_rel = int(var(cur_text, "pkgrel"))
         new_rel = up_rel + OFFSET
+        # a local change (new patch) raised pkgrel above upstream + OFFSET: never go back below it
+        if up_ver == cur_ver and new_rel <= cur_rel:
+            new_rel = cur_rel + 1
         print("%s: upstream %s-r%d, fork %s-r%d -> %s-r%d" % (name, up_ver, up_rel, cur_ver, cur_rel, up_ver, new_rel))
 
         work = os.path.join(tmp, "APKBUILD")
