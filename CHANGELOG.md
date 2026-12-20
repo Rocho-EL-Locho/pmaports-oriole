@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.16.2 (2026-12-20)
+
+- `linux-postmarketos-gs101` r329 from linux-gs101 `v7.3.9-r329`: the memory frequency driver keeps looking for the
+  ACPM clock after the first minute. With an encrypted root the PIN delays clk-acpm, and the DRAM stayed at its boot
+  frequency (about 47 mW more in deep sleep).
+
 ## 1.16.1 (2026-12-19)
 
 - `oriole-fde` 0.1.3: throttle times of the Titan M2 as 64-bit values (from the 16th failed attempt the wait no longer
