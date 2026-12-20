@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.20.0 (2026-12-20)
+
+- New fork `kdeconnect` 26.08.3-r100 (Alpine community): KDE Connect keeps its links across system sleep and only
+  closes them on shutdown. Before, it closed and reopened all links on every suspend and resume and broadcast its
+  identity again; on a phone that sleeps every few seconds the answers of the other devices (and their ICMP
+  "reassembly time exceeded" for the fragmented broadcast) woke it up again and again.
+- `oriole-plasma` 1.2.0: firewall rule for KDE Connect and mDNS on Wi-Fi. The postmarketOS firewall drops everything
+  else, so paired devices never got an answer and kept retrying, each attempt waking the phone.
+- The update watcher also follows the new fork.
+
 ## 1.19.1 (2026-12-20)
 
 - `powerdevil` fork: OpenMP values for CMake in the recipe. In our cross build CMake's OpenMP test fails, and Kirigami's

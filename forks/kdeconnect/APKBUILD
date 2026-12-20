@@ -1,0 +1,96 @@
+# The group tag is just to easily find this APKBUILD by some scripts for automation
+# group=kde-applications
+# Fork of Alpine community/kdeconnect (local change for the Pixel 6, not for upstream):
+# patch 0001 keeps the links across system sleep, so a phone that suspends every few seconds does not
+# re-announce itself after every wakeup (the answers of the peers woke it up again).
+# The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
+# Kirigami's CMake config needs OpenMP.
+# Contributor: team/kde <bribbers@disroot.org>
+maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
+pkgname=kdeconnect
+pkgver=26.08.3
+pkgrel=100
+pkgdesc="Adds communication between KDE and your smartphone"
+url="https://community.kde.org/KDEConnect"
+# armhf blocked by qt6-qtdeclarative
+arch="all !armhf"
+license="GPL-2.0-only OR GPL-3.0-only"
+depends="
+	kirigami
+	kirigami-addons
+	sshfs
+	"
+makedepends="
+	extra-cmake-modules
+	kcmutils-dev
+	kconfigwidgets-dev
+	kdbusaddons-dev
+	kdoctools-dev
+	ki18n-dev
+	kiconthemes-dev
+	kio-dev
+	kirigami-addons-dev
+	kirigami-dev
+	kitemmodels-dev
+	knotifications-dev
+	kpeople-dev
+	kservice-dev
+	kstatusnotifieritem-dev
+	kwayland-dev
+	libei-dev
+	libfakekey-dev
+	modemmanager-qt-dev
+	pulseaudio-qt-dev
+	qca-qt6-dev
+	qqc2-desktop-style-dev
+	qt6-qtbase-dev
+	qt6-qtconnectivity-dev
+	qt6-qtdeclarative-dev
+	qt6-qtdeclarative-private-dev
+	qt6-qtmultimedia-dev
+	samurai
+	"
+checkdepends="xwayland-run"
+subpackages="$pkgname-lang $pkgname-nftrules::noarch $pkgname-zsh-completion"
+_repo_url="https://invent.kde.org/network/kdeconnect-kde.git"
+source="https://download.kde.org/stable/release-service/$pkgver/src/kdeconnect-kde-$pkgver.tar.xz
+	60_kdeconnect.nft
+	0001-keep-the-links-across-system-sleep.patch
+	"
+builddir="$srcdir/$pkgname-kde-$pkgver"
+
+# secfixes:
+#   0:
+#     - CVE-2025-32899
+#     - CVE-2025-32901
+#   20.08.2-r0:
+#     - CVE-2020-26164
+
+build() {
+	cmake -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DCMAKE_INSTALL_LIBEXECDIR=lib \
+		-DOpenMP_C_FLAGS=-fopenmp -DOpenMP_CXX_FLAGS=-fopenmp \
+		-DOpenMP_C_LIB_NAMES=gomp -DOpenMP_CXX_LIB_NAMES=gomp \
+		-DOpenMP_gomp_LIBRARY=/usr/lib/libgomp.so
+	cmake --build build
+}
+
+check() {
+	wlheadless-run -- ctest --test-dir build ctest -E "mdnstest|notificationstest"
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+
+	install -Dm644 "$srcdir"/60_kdeconnect.nft \
+		"$pkgdir"/usr/share/nftables.avail/60_kdeconnect.nft
+}
+
+sha512sums="
+aba49be2c2378598982995fb79ce54437dd91eb9e4ce01eda4daee3e4d0b0fa0a2d61015c52eeb66d20bcfe248dab3c614c416c3407d4e7f43b7bbc341f2ce60  kdeconnect-kde-26.08.3.tar.xz
+c09cefc5012ac7b1cae65fc16722cc08d9f0124dd69131e2910ac3e2a38c374e159b6ab73fd8b20221fbe039334ed2764e7ebc068eca5c7dd8d68dc565d3452d  60_kdeconnect.nft
+75f563d4ca35917c7c699a70f14212786f867c94448da45174379836411544b5c13806675782868a31f6d5ec3933544b8d73b17ac0de0138aa26e9f3a3f9f280  0001-keep-the-links-across-system-sleep.patch
+"
