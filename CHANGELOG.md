@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.19.0 (2026-12-20)
+
+- New fork `powerdevil` 6.8.4-r100 (Alpine community): the display stays off when a suspend was aborted before the
+  system slept (no wakeup source counted), and the resume counts as a dark wakeup, like Android. Before, every aborted
+  suspend turned the display on; on mains power it then stayed on for 10 minutes and the phone did not sleep.
+- The update watcher also follows the new fork.
+
 ## 1.18.0 (2026-12-20)
 
 - `networkmanager` fork r103: while a device stays up across suspend (keep-on-suspend or Wake-on-WLAN), the global
