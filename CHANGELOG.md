@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.21.0 (2026-12-20)
+
+- `kdeconnect` fork 26.08.3-r101: before system sleep KDE Connect closes its links to devices it is not paired with.
+  Their TCP keepalives (every 30 s) woke the sleeping phone; paired devices keep their links. Patch 0001 now describes
+  what upstream actually does on sleep (stop discovery, announce again on resume).
+- `oriole-system` 1.6.0 (Wi-Fi stays connected across sleep), `oriole-modem` 1.1.0 (fast dormancy like Android).
+
 ## 1.20.0 (2026-12-20)
 
 - New fork `kdeconnect` 26.08.3-r100 (Alpine community): KDE Connect keeps its links across system sleep and only
