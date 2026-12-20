@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.19.1 (2026-12-20)
+
+- `powerdevil` fork: OpenMP values for CMake in the recipe. In our cross build CMake's OpenMP test fails, and Kirigami's
+  CMake config needs OpenMP; the 1.19.0 recipe did not build.
+
 ## 1.19.0 (2026-12-20)
 
 - New fork `powerdevil` 6.8.4-r100 (Alpine community): the display stays off when a suspend was aborted before the

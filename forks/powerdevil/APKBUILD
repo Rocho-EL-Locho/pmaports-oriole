@@ -2,6 +2,8 @@
 # group=kde-plasma
 # Fork of Alpine community/powerdevil (local change for the Pixel 6, not for upstream):
 # patch 0001 keeps the display off when a suspend was aborted (no wakeup source counted), like Android.
+# The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
+# Kirigami's CMake config needs OpenMP.
 # Contributor: team/kde <bribbers@disroot.org>
 maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
 pkgname=powerdevil
@@ -67,7 +69,10 @@ build() {
 	cmake -B build -G Ninja \
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
 		-DCMAKE_INSTALL_PREFIX=/usr \
-		-DCMAKE_INSTALL_LIBDIR=lib
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DOpenMP_C_FLAGS=-fopenmp -DOpenMP_CXX_FLAGS=-fopenmp \
+		-DOpenMP_C_LIB_NAMES=gomp -DOpenMP_CXX_LIB_NAMES=gomp \
+		-DOpenMP_gomp_LIBRARY=/usr/lib/libgomp.so
 	cmake --build build
 }
 
