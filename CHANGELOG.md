@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.17.0 (2026-12-20)
+
+- `linux-postmarketos-gs101` r330 with bcmdhd-gs101 1.1 and cpif-gs101 1.1: the Wi-Fi and modem interfaces hang below
+  their device in sysfs, so PowerDevil recognises their wake-ups as network wake-ups and keeps the display off.
+- `oriole-system` 1.5.0: a `.link` file keeps the interface names (`wlan0`, `rmnet*`). Install it before kernel r330.
+
 ## 1.16.2 (2026-12-20)
 
 - `linux-postmarketos-gs101` r329 from linux-gs101 `v7.3.9-r329`: the memory frequency driver keeps looking for the
