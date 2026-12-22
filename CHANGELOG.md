@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.24.0 (2026-12-22)
+
+- `linux-postmarketos-gs101` 7.3.10-r335 (linux-gs101 v7.3.10-r335): Bluetooth runs at 4 Mbaud like on Android. Switching it
+  on takes about 2.0 instead of 2.4 s; the throughput stays the same, the radio link limits it.
+
 ## 1.23.1 (2026-12-22)
 
 - `oriole-audio` 1.0.1: on a freshly installed system the speakers get their factory calibration and Android's gain
