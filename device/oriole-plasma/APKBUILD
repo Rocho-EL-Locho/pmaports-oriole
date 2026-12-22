@@ -2,7 +2,7 @@
 pkgname=oriole-plasma
 pkgver=1.3.0
 pkgrel=0
-pkgdesc="Google Pixel 6: Plasma Mobile settings (alarms ring to the end, auto-brightness curve, one PIN prompt after login, KWin options, KDE Connect on Wi-Fi)"
+pkgdesc="Google Pixel 6: Plasma Mobile settings (alarms ring to the end, brightness curve, one PIN prompt, KDE Connect)"
 url="https://github.com/Rocho-EL-Locho/oriole-plasma"
 arch="noarch"
 license="GPL-3.0-or-later"

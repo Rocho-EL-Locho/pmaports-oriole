@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.27.1 (2026-12-22)
+
+- `oriole-plasma`: shorter `pkgdesc`, abuild refused to build the recipe of 1.27.0.
+
 ## 1.27.0 (2026-12-22)
 
 - `oriole-plasma` 1.3.0: alarms and timers of KClock ring to the end. Before, the phone went back to sleep 31 s after an alarm had
