@@ -5,6 +5,7 @@
 - The update watcher tries a failed pull request again on every run and comments on the issue once it worked; so far the
   version counted as reported and nothing happened any more. A connection error stops only the finding it hits, and a
   branch that was pushed without a pull request is used on the next run. The state is written after every finding.
+  Pull requests from other people's forks are no longer taken for our own.
 
 ## 1.26.0 (2026-12-22)
 

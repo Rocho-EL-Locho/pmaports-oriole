@@ -59,7 +59,7 @@ class FakeGitHub:
         new = dict(data, number=len(self.issues) + 40, html_url="https://github.com/x/%s/%d" % (kind, len(self.issues) + 40))
         if kind == "pulls":
             assert data["head"] in self.branches, "GitHub knows no branch " + data["head"]
-            new["head"] = {"ref": data["head"]}
+            new["head"] = {"ref": data["head"], "repo": {"full_name": uw.RECIPE_REPO}}
         getattr(self, kind).append(new)
         return new
 
@@ -149,6 +149,14 @@ class Reporting(unittest.TestCase):
         self.run_watcher(("fork:mesa:26.3.4", "Fork mesa: upstream has 26.3.4-r0", "Text."))
         self.assertEqual(self.state.get("waiting"), {})
         self.assertEqual([p["head"]["ref"] for p in self.hub.pulls], ["update/mesa-26.3.4"])
+
+    def test_pull_request_of_a_stranger(self):
+        """anybody can open one from a fork of their own with the same branch name; a deleted fork has no repo"""
+        self.hub.pulls = [{"head": {"ref": "update/mesa-26.3.3", "repo": r}, "html_url": "https://github.com/evil/1"}
+                          for r in ({"full_name": "stranger/pmaports-oriole"}, None)]
+        self.run_watcher(MESA)
+        self.assertEqual((len(self.hub.pulls), self.pushed), (3, ["update/mesa-26.3.3"]))
+        self.assertNotIn("evil", self.hub.issues[0]["body"])
 
     def test_kwin_change_is_not_lost(self):
         self.state = {"kwin": "6.8.4-r3"}

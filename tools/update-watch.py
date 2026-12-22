@@ -297,7 +297,8 @@ def fork_pull_request(name, ver):
     branch = "update/%s-%s" % (name, strip_prefix(ver))
     try:
         for pr in github("GET", "/repos/%s/pulls?state=open&per_page=100" % RECIPE_REPO):
-            if pr["head"]["ref"] == branch:
+            # only our own branch: anybody can open a pull request from a fork with the same branch name
+            if pr["head"]["ref"] == branch and ((pr["head"].get("repo") or {}).get("full_name") or "").lower() == RECIPE_REPO.lower():
                 return True, "Pull request: %s" % pr["html_url"]
         problem = "" if on_github(branch) else push_fork(name, ver, branch)
         if problem:
