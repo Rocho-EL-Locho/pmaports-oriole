@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.23.0 (2026-12-22)
+
+- `linux-postmarketos-gs101` 7.3.10-r334 (linux-gs101 v7.3.10-r334): Linux 7.3.10; the bootloader no longer reports the
+  boot reason `reboot,uvlo,pmic,if` every time; memory clock at start and reboot like Android, for which `clk-acpm` is
+  now built in (`CONFIG_EXYNOS_ACPM_CLK=y`).
+- `oriole-system` 1.8.0: saves the bootloader's log of each boot; `oriole-upgrade` rejects unknown options.
+
 ## 1.22.1 (2026-12-22)
 
 - `linux-postmarketos-gs101` r332 (linux-gs101 v7.3.9-r332): videos played in a loop no longer freeze, and the video
