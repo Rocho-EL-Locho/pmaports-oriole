@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.27.0 (2026-12-22)
+
+- `oriole-plasma` 1.3.0: alarms and timers of KClock ring to the end. Before, the phone went back to sleep 31 s after an alarm had
+  woken it. They also ring on a muted phone, like on Android. New dependencies `py3-gobject3`, `libkscreen`, `pulseaudio-utils`.
+
 ## 1.26.1 (2026-12-22)
 
 - The update watcher tries a failed pull request again on every run and comments on the issue once it worked; so far the
