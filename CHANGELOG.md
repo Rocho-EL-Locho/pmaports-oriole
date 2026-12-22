@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.26.0 (2026-12-22)
+
+- `oriole-modem` 1.2.0: warning messages (cell broadcast, DE-Alert) with tone, vibration and screen on under Plasma Mobile, by Android's
+  rules for each level. The modem takes the channels, a real warning was not received yet. New dependency `pulseaudio-utils`.
+
 ## 1.25.1 (2026-12-22)
 
 - `linux-postmarketos-gs101` r336: same code as r335 (linux-gs101 v7.3.10-r335). The kernel no longer contains the name of the
