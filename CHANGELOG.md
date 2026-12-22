@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.22.1 (2026-12-22)
+
+- `linux-postmarketos-gs101` r332 (linux-gs101 v7.3.9-r332): videos played in a loop no longer freeze, and the video
+  codec chooses its clocks like Android.
+
 ## 1.22.0 (2026-12-22)
 
 - `linux-postmarketos-gs101` r331 (linux-gs101 v7.3.9-r331): driver for the video codec (`CONFIG_VIDEO_GS101_MFC`).
