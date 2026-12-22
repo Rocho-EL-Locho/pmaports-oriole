@@ -3,7 +3,7 @@ maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
 pkgname=device-google-oriole
 pkgdesc="Google Pixel 6"
 pkgver=6
-pkgrel=73
+pkgrel=74
 url="https://postmarketos.org"
 license="MIT"
 arch="aarch64"
@@ -14,6 +14,7 @@ depends="
 	firmware-google-oriole-audio
 	firmware-google-oriole-bt
 	firmware-google-oriole-sensors
+	firmware-google-oriole-video
 	firmware-google-oriole-wlan
 	oriole-gnss
 	oriole-gnss-android

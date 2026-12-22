@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.22.0 (2026-12-22)
+
+- `linux-postmarketos-gs101` r331 (linux-gs101 v7.3.9-r331): driver for the video codec (`CONFIG_VIDEO_GS101_MFC`).
+  It decodes and encodes H.264, HEVC, VP8 and VP9 in hardware. bcmdhd-gs101 1.2: WPA3 works. The compiler clears stack
+  variables (`CONFIG_INIT_STACK_ALL_ZERO`), like in Android's kernel; Google's drivers were only ever used that way.
+- New fork `ffmpeg` 9.1-r107 (Alpine community): the V4L2 decoders pass their frames as DMA-BUF (`AV_PIX_FMT_DRM_PRIME`)
+  and can seek. Firefox and mpv need that to use the video codec. The V4L2 encoders name their pixel formats, Qt
+  ignores them otherwise; they work with narrow pictures and no longer stop when the muxer waits for sound.
+- New fork `plasma-camera` 26.08.3-r102 (Alpine community): video recording works. It took frames in the full sensor
+  size, gave several frames the same time and left files that no player opened. It now records 1080p with the hardware
+  encoder, 30 frames/s by default, with the right orientation and complete AAC sound (Qt's recording buffer was too
+  small, about one video in four lost some).
+- The update watcher also follows both new forks.
+- `device-google-oriole` r74 depends on `firmware-google-oriole-video`, the firmware of the codec. It is private like
+  the other firmware packages, build it with oriole-android-parts 1.3.0.
+- `oriole-system` 1.7.0 (Firefox defaults for hardware decoding), `oriole-camera` 1.1.0 (Snapshot records with the
+  hardware encoder).
+
 ## 1.21.0 (2026-12-20)
 
 - `kdeconnect` fork 26.08.3-r101: before system sleep KDE Connect closes its links to devices it is not paired with.

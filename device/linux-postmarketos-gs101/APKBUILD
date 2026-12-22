@@ -3,7 +3,7 @@
 maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
 pkgname=linux-postmarketos-gs101
 pkgver=7.3.9
-pkgrel=330
+pkgrel=331
 pkgdesc="Google gs101 (Pixel 6 Series) close-to-mainline kernel"
 arch="aarch64"
 _carch="arm64"
@@ -36,8 +36,8 @@ makedepends="
 # bcmdhd-gs101 and Google's cpif (modem) from cpif-gs101, each with our changes.
 _config="config-$_flavor.$arch"
 # tag of linux-gs101 the code comes from (pkgrel can be higher for packaging changes)
-_tag="7.3.9-r329"
-_bcmdhd_ver="1.1"
+_tag="7.3.9-r331"
+_bcmdhd_ver="1.2"
 _cpif_ver="1.1"
 source="
 	linux-gs101-$_tag.tar.gz::https://github.com/Rocho-EL-Locho/linux-gs101/archive/refs/tags/v$_tag.tar.gz
@@ -102,8 +102,8 @@ package() {
 }
 
 sha512sums="
-435750aaf3aedebe9218c69b34be60540cd88f0f8811bc0225c4635d33b844001691e403b53d97d5256cab8b6af939d531f75440aab621af2751830b3ff82a6b  linux-gs101-7.3.9-r329.tar.gz
-9153060231c4103b0f75c29a8caddece8d35c5eb46823d9edae75d4671c22f032313ff39c5f393645422332c5dc0fd51c77ebdb57a0cb95c373b3635d4add000  bcmdhd-gs101-1.1.tar.gz
+cd3cd9dccb586e943dc43f3cbf72028eaea8feae1509a7e76acdd1c3cdab620f9932a22729d6d65617a621816c0e11cec35f91f0fa723863abc33c596f0dd207  linux-gs101-7.3.9-r331.tar.gz
+fb2fd21b21fdc6886e58cdfd3b3139cb7155a0f17f7090ff5f5179d43fe381cc204465c91a172c825325dcb0301df0925cdfe7f0174931d5247a7cb9124ab311  bcmdhd-gs101-1.2.tar.gz
 b99d072c4e6220c881246320274e0d3764fb9dc71bc22c569eef18e9027f1e355282d5e7884c8cd7eaf155ee71516e60727adbdc6723d2120372d005618b8d55  cpif-gs101-1.1.tar.gz
-42a2055945c4c2ce2deffdc5926f0e4056507297eecc6a076cbb3c0429492f5948909301c942aac449617f113d326705e1badc1643372dfe317ce0786f9cf1dc  config-postmarketos-gs101.aarch64
+05705ee8a47b6119fa2b1ef650651ea48f08291bf9b8ec927f26c70a3b83de5825588dbb9adbb2577ae24e82bb9dbd87f2749cc5e9207f728131958516520db0  config-postmarketos-gs101.aarch64
 "

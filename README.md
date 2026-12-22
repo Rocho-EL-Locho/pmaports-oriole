@@ -28,7 +28,7 @@ the unofficial port [pixel6-nura-postmarketos-unofficial](https://github.com/Roc
 | `oriole-audio` | [oriole-audio](https://github.com/Rocho-EL-Locho/oriole-audio): speaker tuning, microphone, voice |
 | `oriole-gnss` | [oriole-gnss](https://github.com/Rocho-EL-Locho/oriole-gnss): GPS |
 | `oriole-sensors` | [oriole-sensors](https://github.com/Rocho-EL-Locho/oriole-sensors): sensors through the AoC |
-| `oriole-camera` | [oriole-camera](https://github.com/Rocho-EL-Locho/oriole-camera): exposure and autofocus services |
+| `oriole-camera` | [oriole-camera](https://github.com/Rocho-EL-Locho/oriole-camera): exposure and autofocus services, default for video recording |
 | `oriole-modem` | [oriole-modem](https://github.com/Rocho-EL-Locho/oriole-modem): telephony, SMS, mobile data |
 | `oriole-fingerprint` | [oriole-fingerprint](https://github.com/Rocho-EL-Locho/oriole-fingerprint): fingerprint unlock |
 | `oriole-plasma`, `oriole-phosh` | [oriole-plasma](https://github.com/Rocho-EL-Locho/oriole-plasma), [oriole-phosh](https://github.com/Rocho-EL-Locho/oriole-phosh): settings of the two shells |
@@ -43,6 +43,10 @@ the unofficial port [pixel6-nura-postmarketos-unofficial](https://github.com/Roc
 | `gst-plugins-base` | keeps GTK's EGL display alive (second photo in Snapshot crashed) |
 | `networkmanager` | keeps the mobile data connection over suspend |
 | `qt6-qtsvg` | does not draw the content of unsupported SVG elements (the `<clipPath>` of recent GNOME app icons showed as a black square in Plasma) |
+| `powerdevil` | the display stays off when a suspend was aborted |
+| `kdeconnect` | keeps its links over suspend and does not announce itself again after every wakeup |
+| `ffmpeg` | V4L2 decoders pass their frames as DMA-BUF and can seek, so that Firefox and mpv use the video codec; format lists for the V4L2 encoders |
+| `plasma-camera` | videos: stream in the size of the video, right time stamps (files were broken), hardware encoder |
 
 Each fork follows its upstream recipe. `forks/NAME/fork.conf` names the upstream recipe and our own files,
 `forks/NAME/fork.diff` holds our changes to the upstream APKBUILD. `tools/refresh-fork.py NAME` fetches the current
@@ -72,7 +76,7 @@ pmaports-oriole/tools/install-into-pmaports.sh "$(pmbootstrap config aports)"
 pmbootstrap build --arch aarch64 linux-postmarketos-gs101
 ```
 
-The script copies (and overwrites) `device/*` to `device/testing/`, `libcamera`, `mesa`, `gst-plugins-base` and `qt6-qtsvg` to
+The script copies (and overwrites) `device/*` to `device/testing/`, the forks to
 `temp/`, `networkmanager` to `extra-repos/systemd/` (the port uses the
 systemd edition of postmarketOS edge). Files that exist only in the target are kept.
 
