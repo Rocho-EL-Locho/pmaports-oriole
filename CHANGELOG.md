@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.23.1 (2026-12-22)
+
+- `oriole-audio` 1.0.1: on a freshly installed system the speakers get their factory calibration and Android's gain
+  again (they were about 6.5 dB too quiet). New dependency `e2fsprogs-extra`.
+
 ## 1.23.0 (2026-12-22)
 
 - `linux-postmarketos-gs101` 7.3.10-r334 (linux-gs101 v7.3.10-r334): Linux 7.3.10; the bootloader no longer reports the
