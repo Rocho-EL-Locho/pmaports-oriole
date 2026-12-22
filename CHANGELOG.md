@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.25.1 (2026-12-22)
+
+- `linux-postmarketos-gs101` r336: same code as r335 (linux-gs101 v7.3.10-r335). The kernel no longer contains the name of the
+  machine that built it (`KBUILD_BUILD_USER`, `KBUILD_BUILD_HOST`), and it cannot be installed together with `oriole-system`
+  older than 1.5.0, which would rename `wlan0`.
+
 ## 1.25.0 (2026-12-22)
 
 - `oriole-system` 1.9.0: `oriole-upgrade --rollback` really puts back the packages an upgrade replaced. It works for upgrades

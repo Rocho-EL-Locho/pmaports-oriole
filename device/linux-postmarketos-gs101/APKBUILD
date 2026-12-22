@@ -3,13 +3,15 @@
 maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
 pkgname=linux-postmarketos-gs101
 pkgver=7.3.10
-pkgrel=335
+pkgrel=336
 pkgdesc="Google gs101 (Pixel 6 Series) close-to-mainline kernel"
 arch="aarch64"
 _carch="arm64"
 _flavor="postmarketos-gs101"
 url="https://kernel.org"
 license="GPL-2.0-only"
+# older versions lack 10-oriole-keep-names.link: wlan0 would get another name
+depends="!oriole-system<1.5.0"
 install="$pkgname.pre-upgrade"
 triggers="$pkgname.trigger=/usr/lib/modules/*"
 options="!strip !check !tracedeps pmb:cross-native pmb:kconfigcheck-community"
@@ -49,6 +51,10 @@ builddir="$srcdir/linux-gs101-$_tag"
 _bcmdhd_dir="$srcdir/bcmdhd-gs101-$_bcmdhd_ver"
 _cpif_dir="$srcdir/cpif-gs101-$_cpif_ver"
 _outdir=".output"
+
+# the kernel shows both in /proc/version, by default the name of the machine that built it
+export KBUILD_BUILD_USER="pmos"
+export KBUILD_BUILD_HOST="oriole"
 
 prepare() {
 	default_prepare
