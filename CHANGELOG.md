@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.25.0 (2026-12-22)
+
+- `oriole-system` 1.9.0: `oriole-upgrade --rollback` really puts back the packages an upgrade replaced. It works for upgrades
+  made with 1.9.0 or newer.
+
 ## 1.24.0 (2026-12-22)
 
 - `linux-postmarketos-gs101` 7.3.10-r335 (linux-gs101 v7.3.10-r335): Bluetooth runs at 4 Mbaud like on Android. Switching it
