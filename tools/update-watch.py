@@ -6,7 +6,8 @@
   update-watch.py --issues --pull-requests
                                for a fork with a newer upstream version, also regenerate its recipe with
                                tools/refresh-fork.py on a branch `update/NAME-VERSION` and open a pull request in
-                               pmaports-oriole (building and testing stay with a person: this machine may not build)
+                               pmaports-oriole (building and testing stay with a person: this machine may not build).
+                               If that fails, every later run tries again and comments on the issue once it worked
 
 Checks
 - linux-postmarketos-gs101: a newer release in the same stable series on kernel.org, and a newer stable series;
@@ -17,7 +18,7 @@ Checks
 - plasma-mobile-back-gesture: a new KWin version, because the KWin plugin has to be rebuilt for each KWin version;
 - PipeWire: a newer version than the one the camera plugin in forks/libcamera is built from.
 
-State (versions already reported, the KWin version last seen) is kept in $XDG_STATE_HOME/oriole-update-watch/state.json,
+State (versions already reported, forks still waiting for their pull request, the KWin version last seen) is kept in $XDG_STATE_HOME/oriole-update-watch/state.json,
 so a finding is reported once. Needs python3 with network access and, for --issues, a GitHub token with permission to
 write issues: $GITHUB_TOKEN, else the file $UPDATE_WATCH_TOKEN_FILE (default ~/.config/oriole-update-watch/github-token),
 else a logged-in `gh`.
@@ -31,6 +32,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
@@ -204,8 +206,7 @@ def findings(state):
             out.append(("kwin:" + now, "Back gesture: rebuild for KWin %s" % now,
                         "KWin changed from %s to %s (%s). `plasma-mobile-back-gesture` contains a KWin plugin that is "
                         "built for one KWin version; until it is rebuilt (pkgrel + 1), taps at the screen edge may get "
-                        "lost." % (seen, now, repo)))
-            state["kwin"] = now
+                        "lost." % (seen, now, repo)))      # report() notes the new version once the issue is there
     return out
 
 
@@ -226,20 +227,20 @@ def github(method, path, data=None):
 
 
 def open_issue(title, body):
+    """-> (number, address); an open issue with this title is used again"""
     body += "\n\n_Opened by the update watcher (`tools/update-watch.py` in pmaports-oriole)._"
     labels = ["area: updates", "status: next"]
     if token():
         have = github("GET", "/repos/%s/issues?state=open&labels=area:%%20updates&per_page=100" % ISSUE_REPO)
-        if any(i["title"] == title for i in have):
-            return "exists"
-        return github("POST", "/repos/%s/issues" % ISSUE_REPO, {"title": title, "body": body, "labels": labels})["html_url"]
-    have = subprocess.run(["gh", "issue", "list", "-R", ISSUE_REPO, "--state", "open", "--search", title + " in:title",
-                           "--json", "title", "-q", ".[].title"], capture_output=True, text=True, check=True).stdout
-    if title in have.splitlines():
-        return "exists"
-    r = subprocess.run(["gh", "issue", "create", "-R", ISSUE_REPO, "--title", title, "--body", body,
-                        "--label", labels[0], "--label", labels[1]], capture_output=True, text=True, check=True)
-    return r.stdout.strip()
+        i = next((i for i in have if i["title"] == title), None) or \
+            github("POST", "/repos/%s/issues" % ISSUE_REPO, {"title": title, "body": body, "labels": labels})
+        return i["number"], i["html_url"]
+    have = json.loads(subprocess.run(["gh", "issue", "list", "-R", ISSUE_REPO, "--state", "open", "--search", title + " in:title",
+                                      "--json", "title,url"], capture_output=True, text=True, check=True).stdout)
+    url = next((i["url"] for i in have if i["title"] == title), None) or subprocess.run(
+        ["gh", "issue", "create", "-R", ISSUE_REPO, "--title", title, "--body", body, "--label", labels[0], "--label", labels[1]],
+        capture_output=True, text=True, check=True).stdout.strip()
+    return int(url.rsplit("/", 1)[1]), url
 
 
 def git(*a, cwd=HERE, auth=False):
@@ -250,28 +251,33 @@ def git(*a, cwd=HERE, auth=False):
     return subprocess.run(["git", *pre, *a], cwd=cwd, capture_output=True, text=True)
 
 
-def fork_pull_request(name, ver):
-    """regenerate forks/NAME on a branch and open a pull request; returns a line for the issue"""
-    branch = "update/%s-%s" % (name, strip_prefix(ver))
-    open_prs = github("GET", "/repos/%s/pulls?state=open&per_page=100" % RECIPE_REPO)
-    for pr in open_prs:
-        if pr["head"]["ref"] == branch:
-            return "Pull request: %s" % pr["html_url"]
-    git("fetch", "-q", "https://github.com/%s.git" % RECIPE_REPO, "main")
+def on_github(branch):
+    try:
+        github("GET", "/repos/%s/git/ref/heads/%s" % (RECIPE_REPO, branch))
+        return True
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return False
+        raise
+
+
+def push_fork(name, ver, branch):
+    """regenerate forks/NAME on a branch and push it; returns what went wrong, "" if nothing did"""
+    f = git("fetch", "-q", "https://github.com/%s.git" % RECIPE_REPO, "main")
+    if f.returncode:
+        return "Could not fetch the recipes: " + f.stderr.strip()
     with tempfile.TemporaryDirectory() as tmp:
         wt = os.path.join(tmp, "wt")
         r = git("worktree", "add", "-q", "-B", branch, wt, "FETCH_HEAD")
-        if r.returncode or not os.path.exists(os.path.join(wt, "tools", "refresh-fork.py")):
-            git("worktree", "remove", "--force", wt)
-            return "Could not prepare a branch with tools/refresh-fork.py: " + r.stderr.strip()
         try:
+            if r.returncode or not os.path.exists(os.path.join(wt, "tools", "refresh-fork.py")):
+                return "Could not prepare a branch with tools/refresh-fork.py: " + r.stderr.strip()
             rf = subprocess.run([sys.executable, os.path.join(wt, "tools", "refresh-fork.py"), name], cwd=wt,
                                 capture_output=True, text=True)
-            if rf.returncode and rf.returncode != 2:
-                return "tools/refresh-fork.py failed:\n\n```\n%s\n```" % (rf.stdout + rf.stderr).strip()[-3000:]
             if rf.returncode:
-                return "Our changes no longer apply to the new upstream recipe; this needs a person:\n\n```\n%s\n```" \
-                    % (rf.stdout + rf.stderr).strip()[-3000:]
+                return "%s:\n\n```\n%s\n```" % (
+                    "Our changes no longer apply to the new upstream recipe; this needs a person" if rf.returncode == 2 else
+                    "tools/refresh-fork.py failed", (rf.stdout + rf.stderr).strip()[-3000:])
             git("add", "-A", cwd=wt)
             msg = "%s: follow upstream %s\n\nRegenerated by tools/refresh-fork.py (update watcher). Not built yet." % (
                 name, strip_prefix(ver))
@@ -280,17 +286,64 @@ def fork_pull_request(name, ver):
                 return "Nothing to commit after regenerating the recipe: " + (c.stdout + c.stderr).strip()
             p = git("push", "-q", "https://github.com/%s.git" % RECIPE_REPO, "%s:refs/heads/%s" % (branch, branch),
                     cwd=wt, auth=True)
-            if p.returncode:
-                return "Could not push the branch: " + p.stderr.strip()
-            pr = github("POST", "/repos/%s/pulls" % RECIPE_REPO, {
-                "title": "%s: follow upstream %s" % (name, strip_prefix(ver)), "head": branch, "base": "main",
-                "body": "Regenerated with `tools/refresh-fork.py %s`: current upstream recipe, our `fork.diff` and our "
-                        "files, pkgrel = upstream + %d.\n\n**Not built or tested yet.** Build it, check it on the phone, "
-                        "then merge and release." % (name, 100)})
-            return "Pull request with the regenerated recipe: %s" % pr["html_url"]
+            return "Could not push the branch: " + p.stderr.strip() if p.returncode else ""
         finally:
             git("worktree", "remove", "--force", wt)
             git("branch", "-D", branch)
+
+
+def fork_pull_request(name, ver):
+    """-> (worked, line for the issue). Every step can be repeated: an earlier run may have stopped after any of them"""
+    branch = "update/%s-%s" % (name, strip_prefix(ver))
+    try:
+        for pr in github("GET", "/repos/%s/pulls?state=open&per_page=100" % RECIPE_REPO):
+            if pr["head"]["ref"] == branch:
+                return True, "Pull request: %s" % pr["html_url"]
+        problem = "" if on_github(branch) else push_fork(name, ver, branch)
+        if problem:
+            return False, problem
+        pr = github("POST", "/repos/%s/pulls" % RECIPE_REPO, {
+            "title": "%s: follow upstream %s" % (name, strip_prefix(ver)), "head": branch, "base": "main",
+            "body": "Regenerated with `tools/refresh-fork.py %s`: current upstream recipe, our `fork.diff` and our "
+                    "files, pkgrel = upstream + %d.\n\n**Not built or tested yet.** Build it, check it on the phone, "
+                    "then merge and release." % (name, 100)})
+        return True, "Pull request with the regenerated recipe: %s" % pr["html_url"]
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as e:     # OSError: also every error of urllib
+        return False, "No pull request yet: %s" % e
+
+
+def report(found, state, issues, prs, save):
+    """open issues and pull requests. One finding that fails must not stop the others; it comes again on the next run"""
+    reported, waiting = state.setdefault("reported", []), state.setdefault("waiting", {})     # waiting: finding -> issue
+    for k, title, body in found:
+        fork = k.split(":", 2)[1:] if k.startswith("fork:") else None
+        if fork:            # a newer version replaces the one that still waits
+            for old in [o for o in waiting if o.split(":", 2)[1] == fork[0] and o != k]:
+                del waiting[old]
+        known = k in reported
+        print(("known: " if known else "new:   ") + title)
+        if not issues or (known and k not in waiting):
+            continue
+        try:
+            worked, line = fork_pull_request(*fork) if prs and fork else (True, "")
+            if line:
+                print("       " + line.splitlines()[0])
+            if not known:
+                if line:
+                    body += "\n\n" + line + ("" if worked else "\n\nThe watcher tries again on its next run and comments here once it worked.")
+                number, url = open_issue(title, body)
+                print("       " + url)
+                reported.append(k)
+                if k.startswith("kwin:"):
+                    state["kwin"] = k[5:]
+                if not worked:
+                    waiting[k] = number
+            elif worked:
+                github("POST", "/repos/%s/issues/%d/comments" % (ISSUE_REPO, waiting[k]), {"body": line})
+                del waiting[k]
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
+            print("       failed, again on the next run: %s" % e)
+        save()
 
 
 def main():
@@ -300,25 +353,18 @@ def main():
         state = json.load(open(STATE))
     except (FileNotFoundError, ValueError):
         state = {}
-    state.setdefault("reported", [])
+
+    def save():
+        os.makedirs(os.path.dirname(STATE), exist_ok=True)
+        with open(STATE + ".new", "w") as f:
+            json.dump(state, f, indent=1)
+        os.replace(STATE + ".new", STATE)
+
     found = findings(state)
-    for k, title, body in found:
-        if k in state["reported"]:
-            print("known: " + title)
-            continue
-        print("new:   " + title)
-        if issues:
-            if prs and k.startswith("fork:"):
-                _, name, ver = k.split(":", 2)
-                line = fork_pull_request(name, ver)
-                print("       " + line.splitlines()[0])
-                body += "\n\n" + line
-            print("       " + open_issue(title, body))
-            state["reported"].append(k)
+    report(found, state, issues, prs and bool(token()), save)
     if not found:
         print("nothing newer upstream")
-    os.makedirs(os.path.dirname(STATE), exist_ok=True)
-    json.dump(state, open(STATE, "w"), indent=1)
+    save()
 
 
 if __name__ == "__main__":
