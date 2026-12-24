@@ -76,10 +76,18 @@ def var(text, name):
     return m.group(1) if m else None
 
 
+def shell():
+    """a shell that reads APKBUILDs like abuild (busybox ash). Not plain sh: on Debian that is dash, which stops with
+    "Bad substitution" at ${name//a/b}, used by the recipe of mesa since 26.3.3"""
+    if shutil.which("busybox"):
+        return ["busybox", "sh"]
+    return ["bash"] if shutil.which("bash") else ["sh"]
+
+
 def sources(apkbuild_dir):
-    """file names of source= for aarch64, evaluated by sh like abuild does"""
+    """file names of source= for aarch64, evaluated like abuild does"""
     script = 'CARCH=aarch64; CTARGET_ARCH=aarch64; srcdir=/s; startdir=/st; . ./APKBUILD; for s in $source; do echo "$s"; done'
-    out = subprocess.run(["sh", "-c", script], cwd=apkbuild_dir, capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(shell() + ["-c", script], cwd=apkbuild_dir, capture_output=True, text=True, check=True).stdout
     names = []
     for s in out.split():
         name = s.split("::", 1)[0] if "::" in s else s.rsplit("/", 1)[-1]
