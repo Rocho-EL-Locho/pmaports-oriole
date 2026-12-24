@@ -1,16 +1,32 @@
 --- a/APKBUILD
 +++ b/APKBUILD
-@@ -1,5 +1,9 @@
+@@ -1,5 +1,10 @@
  # The group tag is just to easily find this APKBUILD by some scripts for automation
  # group=kde-plasma
 +# Fork of Alpine community/plasma-nm (local change for the Pixel 6, not for upstream):
 +# patch 0001 keeps plasmashell from crashing when the hotspot is switched off.
 +# The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
-+# Kirigami's CMake config needs OpenMP.
++# Kirigami's CMake config needs OpenMP. pmbootstrap does not evaluate the case around the packages for the
++# OpenConnect plugin, so they are listed directly.
  pkgname=plasma-nm
  pkgver=6.8.4
  pkgdesc="Plasma applet written in QML for managing network connections"
-@@ -58,13 +62,18 @@
+@@ -33,12 +38,14 @@
+ 	mobile-broadband-provider-info
+ 	modemmanager-qt-dev
+ 	networkmanager-qt-dev
++	openconnect-dev
+ 	prison-dev
+ 	qca-qt6-dev
+ 	qcoro-dev
+ 	qt6-qtbase-dev
+ 	qt6-qtdeclarative-dev
+ 	qt6-qtdeclarative-private-dev
++	qt6-qtwebengine-dev
+ 	qtkeychain-dev
+ 	samurai
+ 	solid-dev
+@@ -58,13 +65,18 @@
  
  subpackages="$pkgname-lang"
  _repo_url="https://invent.kde.org/plasma/plasma-nm.git"

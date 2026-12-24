@@ -3,7 +3,8 @@
 # Fork of Alpine community/plasma-nm (local change for the Pixel 6, not for upstream):
 # patch 0001 keeps plasmashell from crashing when the hotspot is switched off.
 # The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
-# Kirigami's CMake config needs OpenMP.
+# Kirigami's CMake config needs OpenMP. pmbootstrap does not evaluate the case around the packages for the
+# OpenConnect plugin, so they are listed directly.
 # Contributor: team/kde <bribbers@disroot.org>
 maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
 pkgname=plasma-nm
@@ -40,12 +41,14 @@ makedepends="
 	mobile-broadband-provider-info
 	modemmanager-qt-dev
 	networkmanager-qt-dev
+	openconnect-dev
 	prison-dev
 	qca-qt6-dev
 	qcoro-dev
 	qt6-qtbase-dev
 	qt6-qtdeclarative-dev
 	qt6-qtdeclarative-private-dev
+	qt6-qtwebengine-dev
 	qtkeychain-dev
 	samurai
 	solid-dev
