@@ -1,0 +1,63 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 08:25:00 +0100
+Subject: [PATCH] Wait for the autofocus before a photo
+
+The photo was the first image after the shutter button, also while the
+autofocus was still searching. Wait until it is done, 1.5 seconds at most.
+Photos with flash already wait for it. Also log how each photo was taken.
+---
+ src/plasmacamera/worker.cpp | 14 +++++++++++++-
+ src/plasmacamera/worker.h   |  4 ++++
+ 2 files changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/src/plasmacamera/worker.cpp b/src/plasmacamera/worker.cpp
+index 5deebb6..e72595a 100644
+--- a/src/plasmacamera/worker.cpp
++++ b/src/plasmacamera/worker.cpp
+@@ -310,8 +310,17 @@ void Worker::processRequestDataAndEmit()
+             return;
+         }
+ 
++        // The first image is the photo, so wait for the autofocus if it is at work. With flash the camera has done that.
++        constexpr qint64 focusTimeout = 1500;
++        const bool wait = !m_imageIsFlashPhoto && m_stillCaptureFrames.isEmpty() && m_focusState == libcamera::controls::AfStateScanning
++            && !m_flashTimer.hasExpired(focusTimeout);
++
+         // Add image to frames used for shot, with flash only the one that was lit by it
+-        if (m_flashStep == FlashStep::None) {
++        if (m_flashStep == FlashStep::None && !wait) {
++            if (m_stillCaptureFrames.isEmpty()) {
++                qDebug() << "Photo after" << m_flashTimer.elapsed() << "ms, flash" << m_imageIsFlashPhoto << "focus state" << m_focusState << "lens"
++                         << m_lensPosition << "exposure" << m_totalExposure;
++            }
+             m_stillCaptureFrames.enqueue(m_image.copy());
+         }
+ 
+@@ -357,6 +366,9 @@ void Worker::processRequestData()
+     const auto digitalGain = request->metadata().get(libcamera::controls::DigitalGain);
+     m_totalExposure = exposureTime && analogueGain ? *exposureTime / 1000.0 * *analogueGain * digitalGain.value_or(1.0f) : 0.0;
+ 
++    m_focusState = request->metadata().get(libcamera::controls::AfState).value_or(libcamera::controls::AfStateIdle);
++    m_lensPosition = request->metadata().get(libcamera::controls::LensPosition).value_or(0.0f);
++
+     updateFlash(request);
+ 
+     // Load frame into m_image
+diff --git a/src/plasmacamera/worker.h b/src/plasmacamera/worker.h
+index 3b33f11..cce55b6 100644
+--- a/src/plasmacamera/worker.h
++++ b/src/plasmacamera/worker.h
+@@ -176,6 +176,10 @@ private:
+     QElapsedTimer m_flashTimer;
+     const libcamera::Request *m_flashRequest = nullptr;
+     bool m_imageIsFlashPhoto = false;
++
++    // Autofocus of the last frame
++    int m_focusState = 0; // libcamera::controls::AfStateEnum
++    float m_lensPosition = 0.0f; // dioptres
+     // Exposure time in ms times gains of the last frame, 0 if unknown
+     double m_totalExposure = 0.0;
+ 
+-- 
+2.55.0

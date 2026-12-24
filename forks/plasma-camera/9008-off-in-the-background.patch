@@ -1,0 +1,91 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 13:50:00 +0100
+Subject: [PATCH] Switch the camera off in the background
+
+The camera kept running while the app was in the background or behind the lock
+screen. Sensor and GPU then heat up the phone for as long as the app is open.
+Switch the camera off after five seconds without focus and on again when the
+app is back. Recordings, photos and the timer are never interrupted.
+
+setActive(true) called startCamera(), which calls setActive(true) again and
+returns, so a stopped camera never started again. A paused camera also stays
+the selected one.
+---
+ src/contents/ui/main.qml | 28 +++++++++++++++++++++++++++-
+ src/plasmacamera.cpp     |  8 +++++---
+ 2 files changed, 32 insertions(+), 4 deletions(-)
+
+diff --git a/src/contents/ui/main.qml b/src/contents/ui/main.qml
+index 2b29017..757a2e0 100644
+--- a/src/contents/ui/main.qml
++++ b/src/contents/ui/main.qml
+@@ -30,6 +30,31 @@ Kirigami.ApplicationWindow {
+         settingsDialog.open();
+     }
+ 
++    // The camera and the GPU heat up the phone, so switch them off while nobody can see the picture:
++    // the app is in the background or behind the lock screen. Never interrupt a recording or a photo.
++    readonly property bool cameraWanted: Qt.application.state === Qt.ApplicationActive
++        || mainCamera.busy
++        || cameraPage.captureController.captureTimerRunning
++        || cameraPage.captureSession.isRecordingVideo
++        || cameraPage.captureSession.isSavingVideo
++
++    function updateCamera() {
++        if (cameraWanted) {
++            backgroundTimer.stop();
++            mainCamera.startCamera();
++        } else {
++            backgroundTimer.restart();
++        }
++    }
++
++    onCameraWantedChanged: updateCamera()
++
++    Timer {
++        id: backgroundTimer
++        interval: 5000
++        onTriggered: mainCamera.stopCamera()
++    }
++
+     PlasmaCamera {
+         id: mainCamera
+ 
+@@ -39,8 +64,9 @@ Kirigami.ApplicationWindow {
+             if (cameraId.length > 0) {
+                 cameraDevice = cameraId;
+             }
+-            // Start camera
++            // Start camera, for a moment even if the app opens behind the lock screen
+             mainCamera.startCamera();
++            root.updateCamera();
+         }
+ 
+         // Returns which camera to select from settings, and nothing if the camera can't be found.
+diff --git a/src/plasmacamera.cpp b/src/plasmacamera.cpp
+index a1f2ec4..71a5465 100644
+--- a/src/plasmacamera.cpp
++++ b/src/plasmacamera.cpp
+@@ -292,7 +292,7 @@ void PlasmaCamera::setActive(const bool active)
+             return;
+         }
+ 
+-        startCamera();
++        startCameraInternal();
+ 
+     } else {
+         // If we are currently not in Running, then wait until we setState to Running to stop the camera.
+@@ -558,8 +558,10 @@ void PlasmaCamera::stopCameraInternal()
+ {
+     setState(State::Stopping);
+ 
+-    // Clear the current camera
+-    m_cameraId.clear();
++    // Clear the current camera, but remember which one it was if it is only paused
++    if (m_active) {
++        m_cameraId.clear();
++    }
+     m_camera.reset();
+ 
+     // After the camera is stopped, the worker will set this state to Ready

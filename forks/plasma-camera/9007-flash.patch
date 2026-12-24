@@ -1,0 +1,471 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 11:30:00 +0100
+Subject: [PATCH] Photos with flash
+
+Add a button for the flash: off, on, or only in dark scenes. It is shown if the
+camera has the controls FlashMode and AePrecaptureTrigger (libcamera-gs101,
+main camera of the Pixel 6), and the setting is remembered.
+
+A photo with flash takes a few seconds: the camera first measures the scene and
+focuses with a weak light, then one request is lit by the flash. The photo is
+the image of that request instead of the first of five preview images.
+
+"Auto" uses the flash if exposure time times gain of the preview reaches a
+limit of our own.
+---
+ src/camerasettings.kcfg                        |   3 +
+ src/contents/ui/camera/CameraExtraControls.qml |  35 +++++++++
+ src/contents/ui/camera/CameraPage.qml          |   3 +
+ src/plasmacamera.cpp                           |  25 +++++-
+ src/plasmacamera.h                             |  22 ++++++
+ src/plasmacamera/worker.cpp                    | 102 ++++++++++++++++++++++++-
+ src/plasmacamera/worker.h                      |  33 +++++++-
+ 7 files changed, 217 insertions(+), 6 deletions(-)
+
+diff --git a/src/camerasettings.kcfg b/src/camerasettings.kcfg
+index c4d0b0c..195bbe3 100644
+--- a/src/camerasettings.kcfg
++++ b/src/camerasettings.kcfg
+@@ -13,6 +13,9 @@
+         <entry key="cameraDeviceId" type="string"></entry>
+         <entry key="cameraPosition" type="int"></entry> <!-- Unused -->
+         <entry key="whiteBalanceMode" type="int"></entry> <!-- Unused -->
++        <entry key="flashMode" type="int">
++            <default>0</default> <!-- PlasmaCamera::FlashOff -->
++        </entry>
+         <entry key="videoRecordingFps" type="int">
+             <default>30</default>
+         </entry>
+diff --git a/src/contents/ui/camera/CameraExtraControls.qml b/src/contents/ui/camera/CameraExtraControls.qml
+index 697e782..b7d9d41 100644
+--- a/src/contents/ui/camera/CameraExtraControls.qml
++++ b/src/contents/ui/camera/CameraExtraControls.qml
+@@ -16,9 +16,12 @@ Rectangle {
+     required property bool audioRecordingEnabled
+     required property bool audioRecordingEnabledShown
+     required property bool exposureValueEnabled
++    required property bool flashShown
++    required property int flashMode
+ 
+     signal audioEnabledChangeRequested(enabled: bool)
+     signal exposureValueRequested(value: real)
++    signal flashModeRequested(flashMode: int)
+ 
+     height: controlsLayout.implicitHeight
+     color: Qt.rgba(0, 0, 0, 0.3)
+@@ -56,6 +59,38 @@ Rectangle {
+                 QQC2.ToolTip.text: text
+             }
+ 
++            QQC2.ToolButton {
++                id: flashButton
++                icon.name: flash-symbolic
++                icon.color: white
++                text: {
++                    switch (root.flashMode) {
++                    case PlasmaCamera.FlashOn:
++                        return i18nc("@action:button The flash is used for every photo", "On");
++                    case PlasmaCamera.FlashAuto:
++                        return i18nc("@action:button The flash is used in dark scenes", "Auto");
++                    default:
++                        return i18nc("@action:button The flash is not used", "Off");
++                    }
++                }
++                display: QQC2.ToolButton.TextBesideIcon
++                visible: root.flashShown
++                Accessible.name: i18nc("@action:button", "Flash: %1", text)
++                onClicked: {
++                    switch (root.flashMode) {
++                    case PlasmaCamera.FlashOff:
++                        root.flashModeRequested(PlasmaCamera.FlashOn);
++                        break;
++                    case PlasmaCamera.FlashOn:
++                        root.flashModeRequested(PlasmaCamera.FlashAuto);
++                        break;
++                    default:
++                        root.flashModeRequested(PlasmaCamera.FlashOff);
++                        break;
++                    }
++                }
++            }
++
+             QQC2.ToolButton {
+                 id: exposureControlsButton
+                 icon.name: 'lighttable' // TODO: find better icon
+diff --git a/src/contents/ui/camera/CameraPage.qml b/src/contents/ui/camera/CameraPage.qml
+index e01c15e..aa31d84 100644
+--- a/src/contents/ui/camera/CameraPage.qml
++++ b/src/contents/ui/camera/CameraPage.qml
+@@ -122,8 +122,11 @@ Kirigami.Page {
+             audioRecordingEnabled: root.captureSession.audioRecordingEnabled
+             audioRecordingEnabledShown: root.captureMode === CameraPage.CaptureMode.Video && !root.captureSession.isRecordingVideo && !root.captureSession.isSavingVideo
+             exposureValueEnabled: root.camera.exposureValueAvailable
++            flashShown: root.captureMode === CameraPage.CaptureMode.Photo && root.camera.flashAvailable
++            flashMode: root.camera.flashMode
+ 
+             onExposureValueRequested: (value) => root.camera.exposureValue = value;
++            onFlashModeRequested: (flashMode) => root.camera.flashMode = flashMode;
+             onAudioEnabledChangeRequested: (enabled) => root.captureSession.audioRecordingEnabled = enabled;
+         }
+ 
+diff --git a/src/plasmacamera.cpp b/src/plasmacamera.cpp
+index 259565b..a1f2ec4 100644
+--- a/src/plasmacamera.cpp
++++ b/src/plasmacamera.cpp
+@@ -7,10 +7,13 @@
+ #include <sys/mman.h>
+ #include <plasmacameramanager.h>
+ 
++#include "camerasettings.h"
+ #include "plasmacamera.h"
+ 
+ PlasmaCamera::PlasmaCamera(QObject *parent) : QObject(parent)
+ {
++    m_flashMode = static_cast<FlashMode>(qBound<int>(FlashOff, CameraSettings::self()->flashMode(), FlashAuto));
++
+     // Initialize camera manager
+     m_cameraManager = std::make_unique<libcamera::CameraManager>();
+     if (const int ret = m_cameraManager->start(); ret != 0) {
+@@ -182,7 +185,7 @@ bool PlasmaCamera::captureImage()
+     }
+ 
+     setBusy(true);
+-    QMetaObject::invokeMethod(m_cameraWorker, "capture", Qt::QueuedConnection);
++    QMetaObject::invokeMethod(m_cameraWorker, "capture", Qt::QueuedConnection, Q_ARG(int, static_cast<int>(m_flashMode)));
+ 
+     return true;
+ }
+@@ -202,6 +205,16 @@ int PlasmaCamera::exposureTime() const
+     return m_settings.getExposureTime();
+ }
+ 
++bool PlasmaCamera::flashAvailable() const
++{
++    return m_camera && m_camera->controls().count(&libcamera::controls::draft::FlashMode);
++}
++
++PlasmaCamera::FlashMode PlasmaCamera::flashMode() const
++{
++    return m_flashMode;
++}
++
+ bool PlasmaCamera::exposureValueAvailable() const
+ {
+     return m_settings.canSetExposureValue();
+@@ -372,6 +385,16 @@ void PlasmaCamera::resetExposureTime()
+     Q_EMIT settingsChanged(m_settings);
+ }
+ 
++void PlasmaCamera::setFlashMode(FlashMode flashMode)
++{
++    if (flashMode == m_flashMode) {
++        return;
++    }
++    m_flashMode = flashMode;
++    CameraSettings::self()->setFlashMode(flashMode);
++    Q_EMIT flashModeChanged();
++}
++
+ void PlasmaCamera::setExposureValue(const float exposureValue)
+ {
+     if (m_settings.canSetExposureValue() && m_settings.trySetExposureValue(exposureValue)) {
+diff --git a/src/plasmacamera.h b/src/plasmacamera.h
+index ad67ada..bc9a06e 100644
+--- a/src/plasmacamera.h
++++ b/src/plasmacamera.h
+@@ -61,6 +61,8 @@ class PlasmaCamera : public QObject
+     // Brightness
+     // Q_PROPERTY(int iso READ iso WRITE setIso RESET resetIso NOTIFY settingsChanged)
+     // Q_PROPERTY(int exposureTime READ exposureTime WRITE setExposureTime RESET resetExposureTime NOTIFY settingsChanged)
++    Q_PROPERTY(bool flashAvailable READ flashAvailable NOTIFY settingsChanged)
++    Q_PROPERTY(FlashMode flashMode READ flashMode WRITE setFlashMode NOTIFY flashModeChanged)
+     Q_PROPERTY(bool exposureValueAvailable READ exposureValueAvailable NOTIFY settingsChanged)
+     Q_PROPERTY(float exposureValue READ exposureValue WRITE setExposureValue RESET resetExposureValue NOTIFY settingsChanged)
+ 
+@@ -73,6 +75,16 @@ class PlasmaCamera : public QObject
+     // Q_PROPERTY(int saturation READ saturation WRITE setSaturation RESET resetSaturation NOTIFY settingsChanged)
+ 
+ public:
++    /*!
++     * Use of the flash for photos.
++     */
++    enum FlashMode {
++        FlashOff,
++        FlashOn,
++        FlashAuto, // only in dark scenes
++    };
++    Q_ENUM(FlashMode)
++
+     explicit PlasmaCamera(QObject *parent = nullptr);
+     ~PlasmaCamera() override;
+ 
+@@ -149,6 +161,12 @@ public:
+     int iso() const;
+     int exposureTime() const;
+     bool exposureValueAvailable() const;
++
++    /*!
++     * Whether the current camera can take photos with flash.
++     */
++    bool flashAvailable() const;
++    FlashMode flashMode() const;
+     float exposureValue() const;
+ 
+     // White balance
+@@ -190,6 +208,7 @@ Q_SIGNALS:
+     // Settings
+     void settingsChanged(const Settings &settings);
+     void fpsChanged(float fps);
++    void flashModeChanged();
+ 
+ public Q_SLOTS:
+     // Camera state
+@@ -204,6 +223,7 @@ public Q_SLOTS:
+     void setIso(int iso);
+     void setExposureTime(int exposureTime);
+     void setExposureValue(float exposureValue);
++    void setFlashMode(FlashMode flashMode);
+     void resetIso();
+     void resetExposureTime();
+     void resetExposureValue();
+@@ -293,6 +313,8 @@ private:
+ 
+     Settings m_settings;
+ 
++    FlashMode m_flashMode = FlashOff;
++
+     // Whether the camera has been requested to be active (see state for the actual camera state).
+     bool m_active = false;
+ 
+diff --git a/src/plasmacamera/worker.cpp b/src/plasmacamera/worker.cpp
+index 33d7b40..5deebb6 100644
+--- a/src/plasmacamera/worker.cpp
++++ b/src/plasmacamera/worker.cpp
+@@ -3,6 +3,8 @@
+ 
+ #include "worker.h"
+ 
++#include "../plasmacamera.h"
++
+ static const QMap<libcamera::PixelFormat, QImage::Format> NATIVE_FORMATS{
+     {libcamera::formats::ABGR8888, QImage::Format_RGBX8888},
+     {libcamera::formats::XBGR8888, QImage::Format_RGBX8888},
+@@ -84,9 +86,15 @@ void Worker::unsetCamera()
+     }
+ }
+ 
+-void Worker::capture()
++void Worker::capture(int flash)
+ {
+     m_stillCaptureFrames.clear();
++
++    const bool useFlash = flash == PlasmaCamera::FlashOn || (flash == PlasmaCamera::FlashAuto && sceneNeedsFlash());
++    m_flashStep = useFlash && hasFlash() ? FlashStep::StartMetering : FlashStep::None;
++    m_flashRequest = nullptr;
++    m_flashTimer.start();
++
+     setMode(CaptureMode::StillImage);
+ }
+ 
+@@ -173,6 +181,75 @@ void Worker::unsetError()
+     m_errorString.clear();
+ }
+ 
++bool Worker::hasFlash() const
++{
++    // Only cameras next to a flash that is set up for them have this control
++    return m_camera && m_camera->controls().count(&libcamera::controls::draft::FlashMode)
++        && m_camera->controls().count(&libcamera::controls::draft::AePrecaptureTrigger);
++}
++
++bool Worker::sceneNeedsFlash() const
++{
++    // The darker the scene, the longer the exposure and the higher the gain: 800 ms are 1/20 s with a gain of 16
++    constexpr double darkScene = 800.0;
++    return m_totalExposure >= darkScene;
++}
++
++void Worker::setFlashControls(libcamera::Request *request)
++{
++    namespace draft = libcamera::controls::draft;
++
++    switch (m_flashStep) {
++    case FlashStep::StartMetering:
++        request->controls().set(draft::AePrecaptureTrigger, draft::AePrecaptureTriggerStart);
++        m_flashStep = FlashStep::WaitForMetering;
++        break;
++    case FlashStep::Fire:
++        request->controls().set(draft::FlashMode, draft::FlashModeSingle);
++        m_flashRequest = request;
++        m_flashStep = FlashStep::WaitForPhoto;
++        break;
++    default:
++        break;
++    }
++}
++
++void Worker::updateFlash(const libcamera::Request *request)
++{
++    namespace draft = libcamera::controls::draft;
++
++    // The measurement ends by itself after a few seconds, this is only for a camera that does not answer
++    constexpr qint64 startTimeout = 2000;
++    constexpr qint64 meteringTimeout = 15000;
++
++    switch (m_flashStep) {
++    case FlashStep::WaitForMetering:
++    case FlashStep::Metering: {
++        // Requests that were already on their way still report idle
++        const auto state = request->metadata().get(draft::AePrecaptureTrigger);
++        const bool active = state && *state != draft::AePrecaptureTriggerIdle;
++        if (m_flashStep == FlashStep::WaitForMetering && active) {
++            m_flashStep = FlashStep::Metering;
++        } else if (m_flashStep == FlashStep::Metering && !active) {
++            m_flashStep = FlashStep::Fire;
++        } else if (m_flashTimer.hasExpired(m_flashStep == FlashStep::Metering ? meteringTimeout : startTimeout)) {
++            qWarning() << "No measurement for the flash";
++            m_flashStep = FlashStep::Fire;
++        }
++        break;
++    }
++    case FlashStep::WaitForPhoto:
++        if (request == m_flashRequest) {
++            m_flashRequest = nullptr;
++            m_flashStep = FlashStep::None;
++            m_imageIsFlashPhoto = true;
++        }
++        break;
++    default:
++        break;
++    }
++}
++
+ void Worker::requestNextFrame()
+ {
+     if (!m_camera) {
+@@ -195,6 +272,7 @@ void Worker::requestNextFrame()
+ 
+     // Load our settings onto the camera request's controls
+     m_settings.set(request->controls());
++    setFlashControls(request);
+ 
+     // Queue request in camera for frame
+     m_camera->queueRequest(request);
+@@ -221,6 +299,7 @@ void Worker::requestComplete(libcamera::Request *request)
+ void Worker::processRequestDataAndEmit()
+ {
+     // Populates m_image
++    m_imageIsFlashPhoto = false;
+     processRequestData();
+ 
+     // Implement photo capture
+@@ -231,11 +310,13 @@ void Worker::processRequestDataAndEmit()
+             return;
+         }
+ 
+-        // Add image to frames used for shot
+-        m_stillCaptureFrames.enqueue(m_image.copy());
++        // Add image to frames used for shot, with flash only the one that was lit by it
++        if (m_flashStep == FlashStep::None) {
++            m_stillCaptureFrames.enqueue(m_image.copy());
++        }
+ 
+         // Once we reach 5 frames, emit the photo
+-        if (m_stillCaptureFrames.length() == 5) {
++        if (m_stillCaptureFrames.length() == 5 || m_imageIsFlashPhoto) {
+             setMode(CaptureMode::ViewFinder);
+             Q_EMIT stillCaptureFrames(m_stillCaptureFrames);
+         }
+@@ -271,6 +352,13 @@ void Worker::processRequestData()
+     const auto sensorTimestamp = request->metadata().get(libcamera::controls::SensorTimestamp);
+     m_imageTimestamp = sensorTimestamp.value_or(buffer->metadata().timestamp) / 1000;
+ 
++    const auto exposureTime = request->metadata().get(libcamera::controls::ExposureTime);
++    const auto analogueGain = request->metadata().get(libcamera::controls::AnalogueGain);
++    const auto digitalGain = request->metadata().get(libcamera::controls::DigitalGain);
++    m_totalExposure = exposureTime && analogueGain ? *exposureTime / 1000.0 * *analogueGain * digitalGain.value_or(1.0f) : 0.0;
++
++    updateFlash(request);
++
+     // Load frame into m_image
+     size_t size = buffer->metadata().planes()[0].bytesused;
+     if (getNativeFormats().contains(m_format)) {
+@@ -295,6 +383,12 @@ void Worker::startViewFinder()
+ 
+     qDebug() << "Starting view finder in worker";
+ 
++    // A photo that was not finished is lost with the old stream
++    m_flashStep = FlashStep::None;
++    m_flashRequest = nullptr;
++    m_imageIsFlashPhoto = false;
++    m_totalExposure = 0.0;
++
+     /*
+      * https://libcamera.org/api-html/namespacelibcamera.html#a295d1f5e7828d95c0b0aabc0a8baac03
+      * The StillCapture and Viewfinder roles both generate a config that uses the same resolution
+diff --git a/src/plasmacamera/worker.h b/src/plasmacamera/worker.h
+index f95bd1c..3b33f11 100644
+--- a/src/plasmacamera/worker.h
++++ b/src/plasmacamera/worker.h
+@@ -3,6 +3,7 @@
+ 
+ #pragma once
+ 
++#include <QElapsedTimer>
+ #include <QTimer>
+ #include <QDebug>
+ #include <QImage>
+@@ -67,7 +68,11 @@ public Q_SLOTS:
+     void unsetCamera();
+ 
+     // Photo capture
+-    void capture();
++    /*!
++     * Take a photo.
++     * \param flash - PlasmaCamera::FlashMode, ignored if the camera has no flash
++     */
++    void capture(int flash);
+ 
+     void setSettings(const Settings &settings);
+ 
+@@ -104,6 +109,24 @@ private:
+         Video,
+     };
+ 
++    /*
++     * Steps of a photo with flash. The camera measures the scene with a weak
++     * light first (precapture), then one request is lit by the flash.
++     */
++    enum class FlashStep {
++        None,
++        StartMetering, // the next request starts the measurement
++        WaitForMetering, // started, but not seen in the metadata yet
++        Metering,
++        Fire, // the next request is the photo
++        WaitForPhoto,
++    };
++
++    bool hasFlash() const;
++    bool sceneNeedsFlash() const;
++    void setFlashControls(libcamera::Request *request);
++    void updateFlash(const libcamera::Request *request);
++
+     void startViewFinder();
+     void stopViewFinder();
+ 
+@@ -148,6 +171,14 @@ private:
+     Converter m_converter;
+     libcamera::PixelFormat m_format;
+ 
++    // Photo with flash
++    FlashStep m_flashStep = FlashStep::None;
++    QElapsedTimer m_flashTimer;
++    const libcamera::Request *m_flashRequest = nullptr;
++    bool m_imageIsFlashPhoto = false;
++    // Exposure time in ms times gains of the last frame, 0 if unknown
++    double m_totalExposure = 0.0;
++
+     // Queue of images for capturing a photo
+     QMutex m_stillCaptureFramesMutex;
+     QQueue<QImage> m_stillCaptureFrames;

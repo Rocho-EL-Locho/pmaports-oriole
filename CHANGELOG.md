@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.28.0 (unreleased)
+
+- `plasma-camera` r103: photos with flash (off, on, or only in dark scenes; main camera, needs libcamera r55). The camera
+  switches off five seconds after the app went to the background or behind the lock screen and on again when it is back,
+  before it kept heating up the phone. Photos without flash wait up to 1.5 seconds for the autofocus.
+
 ## 1.27.1 (2026-12-22)
 
 - `oriole-plasma`: shorter `pkgdesc`, abuild refused to build the recipe of 1.27.0.
