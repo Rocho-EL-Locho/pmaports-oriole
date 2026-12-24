@@ -4,7 +4,7 @@ maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
 pkgname=libcamera
 _pkgver=0.8.0
 pkgver=9999$_pkgver
-pkgrel=55
+pkgrel=56
 pkgdesc="Linux camera framework"
 url="https://libcamera.org/"
 arch="all"
@@ -62,7 +62,7 @@ _tuning_files="
 	s5kjn1.yaml
 	"
 # libcamera 0.8.0 with our changes, one commit each: https://github.com/Rocho-EL-Locho/libcamera-gs101
-_gs101_tag="$_pkgver-r55"
+_gs101_tag="$_pkgver-r56"
 # PipeWire's libcamera SPA plugin is built here against this libcamera (subpackage pipewire-spa-libcamera):
 # postmarketOS ships only an empty placeholder of that package, and Alpine's is built against Alpine's libcamera.
 # Keep _pw_ver at the PipeWire version on the phone.
@@ -204,7 +204,7 @@ py3() {
 
 
 sha512sums="
-cf2575069ad093030245dbde73a51229daded602114ac3b0d29f73d242e188ac47fadb68140eb8ed8fa8b4ca3218e4f3caad4cab0c38a401749aca82cd2b7b9d  libcamera-gs101-0.8.0-r55.tar.gz
+d23402b852315d5d5c9b7b6a1cb29a8ed10bea3fa357df098e68b26feea6525925e7eea5dc4edeacbd92e46d1fefd586749a5f281ab1f17f3b7868a31c5f8488  libcamera-gs101-0.8.0-r56.tar.gz
 4dc757e8d7538f5d7845f85ba2267943c849f4acec4af049127f2f690b0a97b6c81802277782d548b9143511b4b24732e61bcdd867d0fc10fe7196b8eb999533  pipewire-1.6.12.tar.gz
 22167a4eceb6d1b40b0b7c45fdf116c71684f5340de7f767535cb8e160ad9d2ae0f00cb3d461f73a344520a48a4641cf46226841d78bee06bfbfd2a91337f754  qcam.desktop
 2ee566653b17d565d2c0de67cbe6ebad25df5aac6051cad78e6bae52016fa2ca0247e964d735ac776b3e0bd447ead9c4fcb26cd7629228cdba3ceb91b46f378f  hi846.yaml

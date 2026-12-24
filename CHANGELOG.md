@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.29.0 (2026-12-24)
+
+- `linux-postmarketos-gs101` 7.3.10-r338 (linux-gs101 v7.3.10-r338, bcmdhd-gs101 1.4): GPU level like Android (498 instead of
+  848 MHz with the camera open), the GPU imports the raw frames of the camera, no `aware_nmi0` interface.
+- WiFi hotspot from the button of Plasma Mobile, next to a WiFi connection or over mobile data, with WPA2 and WPA3. Tried with a
+  second phone. WiFi has to be switched on, but not connected. Needs all of these:
+  - `networkmanager` r104: opens the hotspot with RSN and CCMP only (it also offered WPA1 and TKIP, and every client left during
+    the handshake), and a hotspot can start on a WiFi device that is unmanaged otherwise.
+  - `oriole-system` 1.11.0: `wlan1` serves the hotspot, no sleep while it runs, off after 10 minutes without a device.
+  - `oriole-modem` 1.3.0: the firewall lets devices of the hotspot use mobile data, and only those.
+- `powerdevil` r101: switch for a charge limit of 80 % in the energy settings of phones.
+- `libcamera` r56 (libcamera-gs101 v0.8.0-r56) and `plasma-camera` r104: small view finder, photos in the full size on demand;
+  the GPU needs 1.0 instead of 2.3 W with the camera open. The autofocus follows after a pan in about 0.25 s. 16:9 videos show
+  the middle of the picture. The flash button has symbols for off, auto and on.
+
 ## 1.28.0 (2026-12-24)
 
 - `linux-postmarketos-gs101` 7.3.10-r337 (linux-gs101 v7.3.10-r337, bcmdhd-gs101 1.3): image stabilizer and flash of the main
