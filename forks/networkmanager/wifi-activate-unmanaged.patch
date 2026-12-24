@@ -1,0 +1,77 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 12:10:00 +0100
+Subject: [PATCH] device: activate a profile on an unmanaged Wi-Fi device
+
+A Wi-Fi device that is unmanaged by configuration has no supplicant interface, so
+it counted as not available and could not be activated, although other devices
+become managed when the user activates a profile on them. Take the request, let
+the device become managed and start once it has its supplicant interface.
+
+The Pixel 6 uses it for wlan1, which only serves as an access point next to
+wlan0 and should not show up as a second client.
+---
+ src/core/devices/nm-device.c           | 13 +++++++++++--
+ src/core/devices/wifi/nm-device-wifi.c |  9 +++++++--
+ 2 files changed, 18 insertions(+), 4 deletions(-)
+
+diff --git a/src/core/devices/nm-device.c b/src/core/devices/nm-device.c
+index e3457e3..9c41695 100644
+--- a/src/core/devices/nm-device.c
++++ b/src/core/devices/nm-device.c
+@@ -15535,6 +15535,7 @@ nm_device_queue_activation(NMDevice *self, NMActRequest *req)
+ {
+     NMDevicePrivate *priv;
+     gboolean         must_queue;
++    gboolean         wait_wifi;
+ 
+     g_return_if_fail(NM_IS_DEVICE(self));
+     g_return_if_fail(NM_IS_ACT_REQUEST(req));
+@@ -15555,7 +15556,13 @@ nm_device_queue_activation(NMDevice *self, NMActRequest *req)
+ 
+     must_queue = _carrier_wait_check_act_request_must_queue(self, req);
+ 
+-    if (!priv->act_request.obj && !must_queue && nm_device_is_real(self)) {
++    /* A Wi-Fi device that was unmanaged until now still waits for its supplicant interface. The
++     * request starts when the device gets disconnected. */
++    wait_wifi = nm_device_get_device_type(self) == NM_DEVICE_TYPE_WIFI
++                && priv->state == NM_DEVICE_STATE_UNAVAILABLE
++                && !nm_device_is_available(self, NM_DEVICE_CHECK_DEV_AVAILABLE_FOR_USER_REQUEST);
++
++    if (!priv->act_request.obj && !must_queue && !wait_wifi && nm_device_is_real(self)) {
+         _device_activate(self, req);
+         return;
+     }
+@@ -15567,7 +15574,9 @@ nm_device_queue_activation(NMDevice *self, NMActRequest *req)
+ 
+     _LOGD(LOGD_DEVICE,
+           "queue activation request waiting for %s",
+-          must_queue ? "carrier" : "currently active connection to disconnect");
++          must_queue  ? "carrier"
++          : wait_wifi ? "the supplicant"
++                      : "currently active connection to disconnect");
+ 
+     /* Deactivate existing activation request first */
+     if (priv->act_request.obj) {
+diff --git a/src/core/devices/wifi/nm-device-wifi.c b/src/core/devices/wifi/nm-device-wifi.c
+index b836c1e..db402ad 100644
+--- a/src/core/devices/wifi/nm-device-wifi.c
++++ b/src/core/devices/wifi/nm-device-wifi.c
+@@ -1339,8 +1339,13 @@ is_available(NMDevice *device, NMDeviceCheckDevAvailableFlags flags)
+     if (!priv->enabled)
+         return FALSE;
+ 
+-    if (!priv->sup_iface)
+-        return FALSE;
++    if (!priv->sup_iface) {
++        /* An unmanaged device has no supplicant interface yet. If the user activates a profile
++         * on it, nm_device_queue_activation() waits until it has one.
++         */
++        return NM_FLAGS_HAS(flags, NM_DEVICE_CHECK_DEV_AVAILABLE_FOR_USER_REQUEST)
++               && nm_device_get_state(device) == NM_DEVICE_STATE_UNMANAGED;
++    }
+ 
+     supplicant_state = nm_supplicant_interface_get_state(priv->sup_iface);
+     if (supplicant_state <= NM_SUPPLICANT_INTERFACE_STATE_STARTING
+-- 
+2.55.0

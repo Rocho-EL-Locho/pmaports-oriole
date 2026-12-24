@@ -1,0 +1,76 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 11:50:00 +0100
+Subject: [PATCH] supplicant: open a hotspot with RSN and CCMP only
+
+Without proto, pairwise and group in the profile, wpa_supplicant opens an access
+point with WPA1 and TKIP next to WPA2. Plasma creates its hotspot like that. The
+WiFi driver of the Pixel 6 builds the beacon from the first cipher only, so the
+beacon and the 4-way handshake did not match and every client left with reason 17
+(information element in 4-way handshake different).
+
+In AP mode use RSN and CCMP if the profile does not say otherwise, and offer
+WPA-PSK and SAE without WPA-PSK-SHA256, which is what Android does.
+---
+ src/core/supplicant/nm-supplicant-config.c | 25 +++++++++++++++++++++----
+ 1 file changed, 21 insertions(+), 4 deletions(-)
+
+diff --git a/src/core/supplicant/nm-supplicant-config.c b/src/core/supplicant/nm-supplicant-config.c
+index a0ffb48..a0b16fa 100644
+--- a/src/core/supplicant/nm-supplicant-config.c
++++ b/src/core/supplicant/nm-supplicant-config.c
+@@ -1034,7 +1034,9 @@ nm_supplicant_config_add_setting_wireless_security(NMSupplicantConfig
+     } else if (nm_streq(key_mgmt, "wpa-psk")) {
+         if (pmf != NM_SETTING_WIRELESS_SECURITY_PMF_REQUIRED)
+             g_string_append(key_mgmt_conf, "WPA-PSK");
+-        if (_get_capability(priv, NM_SUPPL_CAP_TYPE_PMF))
++        /* As an AP offer what Android offers: WPA-PSK, and SAE unless PMF is disabled */
++        if (_get_capability(priv, NM_SUPPL_CAP_TYPE_PMF)
++            && (!is_ap || pmf == NM_SETTING_WIRELESS_SECURITY_PMF_REQUIRED))
+             g_string_append(key_mgmt_conf, " WPA-PSK-SHA256");
+         if (!is_ap && _get_capability(priv, NM_SUPPL_CAP_TYPE_FT))
+             g_string_append(key_mgmt_conf, " FT-PSK");
+@@ -1205,7 +1207,16 @@ nm_supplicant_config_add_setting_wireless_security(NMSupplicantConfig
+ 
+     /* Only WPA-specific things when using WPA */
+     if (NM_IN_STRSET(key_mgmt, "owe", "wpa-psk", "sae", "wpa-eap", "wpa-eap-suite-b-192")) {
+-        if (!ADD_STRING_LIST_VAL(self,
++        /* Without a setting the supplicant would open an AP with WPA1 and TKIP as well. Drivers
++         * that build the beacon themselves (bcmdhd) announce less than that, and clients then
++         * leave during the 4-way handshake (reason 17).
++         */
++        const gboolean ap_psk = is_ap && NM_IN_STRSET(key_mgmt, "wpa-psk", "sae");
++
++        if (ap_psk && nm_setting_wireless_security_get_num_protos(setting) == 0) {
++            if (!nm_supplicant_config_add_option(self, "proto", "RSN", -1, NULL, error))
++                return FALSE;
++        } else if (!ADD_STRING_LIST_VAL(self,
+                                  setting,
+                                  wireless_security,
+                                  proto,
+@@ -1223,7 +1234,10 @@ nm_supplicant_config_add_setting_wireless_security(NMSupplicantConfig
+             if (!nm_supplicant_config_add_option(self, "group", "GCMP-256", -1, NULL, error))
+                 return FALSE;
+         } else {
+-            if (!ADD_STRING_LIST_VAL(self,
++            if (ap_psk && nm_setting_wireless_security_get_num_pairwise(setting) == 0) {
++                if (!nm_supplicant_config_add_option(self, "pairwise", "CCMP", -1, NULL, error))
++                    return FALSE;
++            } else if (!ADD_STRING_LIST_VAL(self,
+                                      setting,
+                                      wireless_security,
+                                      pairwise,
+@@ -1234,7 +1248,10 @@ nm_supplicant_config_add_setting_wireless_security(NMSupplicantConfig
+                                      NULL,
+                                      error))
+                 return FALSE;
+-            if (!ADD_STRING_LIST_VAL(self,
++            if (ap_psk && nm_setting_wireless_security_get_num_groups(setting) == 0) {
++                if (!nm_supplicant_config_add_option(self, "group", "CCMP", -1, NULL, error))
++                    return FALSE;
++            } else if (!ADD_STRING_LIST_VAL(self,
+                                      setting,
+                                      wireless_security,
+                                      group,
+-- 
+2.55.0

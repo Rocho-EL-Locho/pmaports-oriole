@@ -1,12 +1,14 @@
 # Forked from Alpine to build with systemd support.
 # integrates with logind for sleepmonitor and sessionmonitor.
-# Local change for the Pixel 6: keep-on-suspend.patch, the modem stays connected across suspend.
+# Local changes for the Pixel 6: keep-on-suspend.patch, the modem stays connected across suspend;
+# ap-rsn-ccmp.patch, a hotspot opens with RSN and CCMP only, like Android; wifi-activate-unmanaged.patch,
+# a hotspot can start on wlan1, which is unmanaged otherwise.
 # Contributor: Achill Gilgenast <achill@achill.org>
 maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
 pkgname=networkmanager
 _pkgver=1.58.0
 pkgver=9999$_pkgver
-pkgrel=103
+pkgrel=104
 pkgdesc="Network Management daemon"
 url="https://wiki.gnome.org/Projects/NetworkManager"
 # armhf: pmb#2618
@@ -86,6 +88,8 @@ source="$pkgname-$_pkgver.tar.gz::https://github.com/NetworkManager/NetworkManag
 	$pkgname.rules
 	2469.patch
 	keep-on-suspend.patch
+	ap-rsn-ccmp.patch
+	wifi-activate-unmanaged.patch
 	"
 builddir="$srcdir/NetworkManager-$_pkgver"
 
@@ -252,4 +256,6 @@ sha512sums="
 9820ed2ead0af689644842de57657bb10330a1eaff0e85b21ae9913f55e399e47d8b41b0a12956f30de80272b4424c6e55f33acbc88e156879003a260bf576f6  networkmanager.rules
 cea8057ffec270eb25a37f00c142c76f69da062a8ab5fb40691ed14f85056c0d0b4a45adf900ddac25b518cb7e2a60c5c990c5860d9a8743d02713eee6facf28  2469.patch
 731270f0052ab6cd3ff11f367e2c368a1fa9217fdda42c9a5d88946629fe18a1242e641f5dfbdce884e4afaf95b78e90e2efa9306cd92bdd58773e6f44726e64  keep-on-suspend.patch
+995977add67c217f0425fd1dcf024a8e881e0243766beb52e0e41acb4294f7a6701cafc06511a12e082f2087b95dfcd05385bcc32f68b14dec77e079c152e4f1  ap-rsn-ccmp.patch
+250cff8549fbf07b49413089c94b29bb2ad1abee92be0ae4e593fa197a1cd5003ca30f296e3e520d48db517199d3ff72c2a576320b3cbff66e8537075b152be0  wifi-activate-unmanaged.patch
 "
