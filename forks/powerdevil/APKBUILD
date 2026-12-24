@@ -1,14 +1,15 @@
 # The group tag is just to easily find this APKBUILD by some scripts for automation
 # group=kde-plasma
 # Fork of Alpine community/powerdevil (local change for the Pixel 6, not for upstream):
-# patch 0001 keeps the display off when a suspend was aborted (no wakeup source counted), like Android.
+# patch 0001 keeps the display off when a suspend was aborted (no wakeup source counted), like Android,
+# patch 0002 adds a charge limit to the energy settings of phones.
 # The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
 # Kirigami's CMake config needs OpenMP.
 # Contributor: team/kde <bribbers@disroot.org>
 maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
 pkgname=powerdevil
 pkgver=6.8.4
-pkgrel=100
+pkgrel=101
 pkgdesc="Manages the power consumption settings of a Plasma Shell"
 # armhf blocked by qt6-qtdeclarative -> ki18n
 arch="all !armhf"
@@ -63,6 +64,7 @@ subpackages="
 _repo_url="https://invent.kde.org/plasma/powerdevil.git"
 source="https://download.kde.org/$_rel/plasma/$pkgver/powerdevil-$pkgver.tar.xz
 	0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch
+	0002-kcm_mobile-add-a-charge-limit.patch
 	"
 
 build() {
@@ -87,4 +89,5 @@ package() {
 sha512sums="
 16f7a6bc23abea6e01a9ab5f5e70f19e268d7d37903be381371a002c45afe8b1231dbfc5958ada8c5a86a782540e204ec5c7d8569b226833a5a08e0d3661209b  powerdevil-6.8.4.tar.xz
 228e02c21256364263d225529721d7a2d4cbabb7990efda83685121f867094ce0a8be5cab4551f2fa964be7be992aacac73413e377dca0938f768fe73ac67edd  0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch
+82e01e76d9c26a80a735101d2e5f24d38b5ae56fb8814b7261501b8b59824e24a1d2e0f4afd82d49ff2044f0eeab5e40794b18a1ee18ab4a3a77365c6bb3735a  0002-kcm_mobile-add-a-charge-limit.patch
 "
