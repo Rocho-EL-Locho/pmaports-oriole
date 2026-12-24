@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.30.0 (2026-12-24)
+
+- `linux-postmarketos-gs101` 7.3.11-r339 (linux-gs101 v7.3.11-r339): Linux 7.3.11. The battery model also starts when the boot
+  waits longer than a minute for the PIN.
+- `mesa` 26.3.3-r100: follows Alpine, our patch is unchanged.
+- `tools/refresh-fork.py` reads recipes with busybox ash or bash. With dash as `sh`, as on Debian, it failed at the recipe of mesa.
+
 ## 1.29.0 (2026-12-24)
 
 - `linux-postmarketos-gs101` 7.3.10-r338 (linux-gs101 v7.3.10-r338, bcmdhd-gs101 1.4): GPU level like Android (498 instead of
