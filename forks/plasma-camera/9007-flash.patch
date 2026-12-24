@@ -15,13 +15,13 @@ the image of that request instead of the first of five preview images.
 limit of our own.
 ---
  src/camerasettings.kcfg                        |   3 +
- src/contents/ui/camera/CameraExtraControls.qml |  35 +++++++++
+ src/contents/ui/camera/CameraExtraControls.qml |  44 +++++++++++
  src/contents/ui/camera/CameraPage.qml          |   3 +
  src/plasmacamera.cpp                           |  25 +++++-
  src/plasmacamera.h                             |  22 ++++++
  src/plasmacamera/worker.cpp                    | 102 ++++++++++++++++++++++++-
  src/plasmacamera/worker.h                      |  33 +++++++-
- 7 files changed, 217 insertions(+), 6 deletions(-)
+ 7 files changed, 226 insertions(+), 6 deletions(-)
 
 diff --git a/src/camerasettings.kcfg b/src/camerasettings.kcfg
 index c4d0b0c..195bbe3 100644
@@ -54,14 +54,23 @@ index 697e782..b7d9d41 100644
  
      height: controlsLayout.implicitHeight
      color: Qt.rgba(0, 0, 0, 0.3)
-@@ -56,6 +59,38 @@ Rectangle {
+@@ -56,6 +59,47 @@ Rectangle {
                  QQC2.ToolTip.text: text
              }
  
 +            QQC2.ToolButton {
 +                id: flashButton
-+                icon.name: flash-symbolic
-+                icon.color: white
++                icon.source: {
++                    switch (root.flashMode) {
++                    case PlasmaCamera.FlashOn:
++                        return "qrc:/camera_flash_fill.png";
++                    case PlasmaCamera.FlashAuto:
++                        return "qrc:/camera_flash_auto.png";
++                    default:
++                        return "qrc:/camera_flash_off.png";
++                    }
++                }
++                icon.color: "transparent" // the images are white
 +                text: {
 +                    switch (root.flashMode) {
 +                    case PlasmaCamera.FlashOn:

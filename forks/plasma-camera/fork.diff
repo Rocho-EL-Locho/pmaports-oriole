@@ -1,6 +1,6 @@
 --- a/APKBUILD
 +++ b/APKBUILD
-@@ -1,5 +1,17 @@
+@@ -1,5 +1,18 @@
  # The group tag is just to easily find this APKBUILD by some scripts for automation
  # group=kde-applications
 +# Fork of Alpine community/plasma-camera (local change for the Pixel 6, not for upstream):
@@ -10,23 +10,24 @@
 +# patch 9004 writes the rotation of videos to the file,
 +# patch 9005 records sound as AAC instead of MP3,
 +# patch 9006 asks PulseAudio for a larger recording buffer (videos lost sound),
-+# patch 9007 adds photos with flash (needs the flash controls of libcamera r55),
++# patch 9007 adds photos with flash (needs the flash controls of libcamera r55 or later),
 +# patch 9008 switches the camera off in the background and behind the lock screen,
-+# patch 9009 waits for the autofocus before a photo.
++# patch 9009 waits for the autofocus before a photo,
++# patch 9010 uses a small stream for the view finder and a second one for photos (needs libcamera r56).
 +# The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
 +# Kirigami's CMake config needs OpenMP.
  pkgname=plasma-camera
  pkgver=26.08.3
  pkgdesc="Camera application for Plasma Mobile"
-@@ -18,6 +30,7 @@
+@@ -18,6 +31,7 @@
  	gst-plugins-good
  	kirigami
  	kirigami-addons
-+	!libcamera<99990.8.0-r55
++	!libcamera<99990.8.0-r56
  	libcamera
  	qt6-qtmultimedia
  	qt6-qtsensors
-@@ -39,6 +52,15 @@
+@@ -39,6 +53,16 @@
  _repo_url="https://invent.kde.org/plasma-mobile/plasma-camera.git"
  source="https://download.kde.org/stable/release-service/$pkgver/src/plasma-camera-$pkgver.tar.xz
  	0001-Libcamera-0.8-support.patch
@@ -39,10 +40,11 @@
 +	9007-flash.patch
 +	9008-off-in-the-background.patch
 +	9009-wait-for-focus.patch
++	9010-photo-stream.patch
  	"
  
  build() {
-@@ -46,7 +68,10 @@
+@@ -46,7 +70,10 @@
  		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
  		-DCMAKE_INSTALL_PREFIX=/usr \
  		-DCMAKE_INSTALL_LIBDIR=lib \
