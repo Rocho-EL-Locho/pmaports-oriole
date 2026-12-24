@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 21:05:00 +0100
+Subject: [PATCH] wirelessstatus: survive a removed connection
+
+plasmashell crashed whenever the hotspot was switched off. Its connection is
+volatile: NetworkManager removes it when it goes down, NetworkManagerQt then
+empties the settings, and the change of the state comes after that.
+stateChanged() used the wireless setting without checking that it exists.
+
+Without the setting, clear the name that belongs to the connection. Also
+connect only once per connection, the slot was added again with every change of
+the active connections.
+---
+--- a/libs/wirelessstatus.cpp
++++ b/libs/wirelessstatus.cpp
+@@ -30,7 +30,7 @@
+ void WirelessStatus::activeConnectionsChanged()
+ {
+     for (const NetworkManager::ActiveConnection::Ptr &active : NetworkManager::activeConnections()) {
+-        connect(active.data(), &NetworkManager::ActiveConnection::stateChanged, this, &WirelessStatus::stateChanged);
++        connect(active.data(), &NetworkManager::ActiveConnection::stateChanged, this, &WirelessStatus::stateChanged, Qt::UniqueConnection);
+ 
+         Q_EMIT active.data()->stateChanged(active->state());
+     }
+@@ -41,11 +41,26 @@
+     auto connection = qobject_cast<NetworkManager::ActiveConnection *>(QObject::sender());
+ 
+     if (connection->type() == NetworkManager::ConnectionSettings::ConnectionType::Wireless) {
+-        NetworkManager::WirelessSetting::Ptr wifiSetting =
+-            connection->connection()->settings()->setting(NetworkManager::Setting::Wireless).dynamicCast<NetworkManager::WirelessSetting>();
++        NetworkManager::WirelessSetting::Ptr wifiSetting;
++        if (const NetworkManager::Connection::Ptr settingsConnection = connection->connection()) {
++            wifiSetting = settingsConnection->settings()->setting(NetworkManager::Setting::Wireless).dynamicCast<NetworkManager::WirelessSetting>();
++        }
+ 
+         bool connected = connection->state() == NetworkManager::ActiveConnection::Activated;
+ 
++        // A volatile connection such as the hotspot is removed when it goes down, and its settings are
++        // empty from then on, while the state still changes. Only the name tells which one it was.
++        if (!wifiSetting) {
++            if (!connected && !m_hotspotSSID.isEmpty() && connection->id() == m_hotspotSSID) {
++                m_hotspotSSID.clear();
++                Q_EMIT hotspotSSIDChanged(m_hotspotSSID);
++            } else if (!connected && !m_wifiSSID.isEmpty() && connection->id() == m_wifiSSID) {
++                m_wifiSSID.clear();
++                Q_EMIT wifiSSIDChanged(m_wifiSSID);
++            }
++            return;
++        }
++
+         if (wifiSetting->mode() == NetworkManager::WirelessSetting::Ap || wifiSetting->mode() == NetworkManager::WirelessSetting::Adhoc) {
+             if (connected) {
+                 m_hotspotSSID = connection->connection()->name();
