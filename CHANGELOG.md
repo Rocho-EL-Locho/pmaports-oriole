@@ -1,7 +1,13 @@
 # Changelog
 
-## 1.28.0 (unreleased)
+## 1.28.0 (2026-12-24)
 
+- `linux-postmarketos-gs101` 7.3.10-r337 (linux-gs101 v7.3.10-r337, bcmdhd-gs101 1.3): image stabilizer and flash of the main
+  camera, charge limit, slower charging and slower CPU and GPU when the case is hot, driver for the wireless charging receiver
+  (only watches for now), video plane (off by default).
+- `libcamera` r55 (libcamera-gs101 v0.8.0-r55): stabilizer and flash. The flash needs a tuning file with a section `Flash:`
+  (`oriole-camera-android` r3, not redistributable).
+- `oriole-system` 1.10.0: the charge limit stays after a restart.
 - `plasma-camera` r103: photos with flash (off, on, or only in dark scenes; main camera, needs libcamera r55). The camera
   switches off five seconds after the app went to the background or behind the lock screen and on again when it is back,
   before it kept heating up the phone. Photos without flash wait up to 1.5 seconds for the autofocus.
