@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.31.0 (2026-12-25)
+
+- New fork `plasma-nm` 6.8.4-r100: `plasmashell` no longer crashes when the WiFi hotspot is switched off. NetworkManager removes
+  the connection of the hotspot first, and plasma-nm then asked the removed connection for its mode. Tried on the phone:
+  hotspot off eight times without a crash, before it crashed every time.
+- `oriole-system` 1.12.0: `rtkit-daemon` no longer dies after a few days with many suspends.
+
 ## 1.30.0 (2026-12-24)
 
 - `linux-postmarketos-gs101` 7.3.11-r339 (linux-gs101 v7.3.11-r339): Linux 7.3.11. The battery model also starts when the boot
