@@ -47,6 +47,7 @@ the unofficial port [pixel6-nura-postmarketos-unofficial](https://github.com/Roc
 | `kdeconnect` | keeps its links over suspend and does not announce itself again after every wakeup |
 | `ffmpeg` | V4L2 decoders pass their frames as DMA-BUF and can seek, so that Firefox and mpv use the video codec; format lists for the V4L2 encoders |
 | `plasma-camera` | videos: stream in the size of the video, right time stamps (files were broken), hardware encoder |
+| `neard` | used freed memory and crashed when an NFC tag was taken away while it was read; reported a tag as written before it was |
 | `plasma-mobile` | swipes on the home screen got lost, after leaving the widget list all of them |
 | `plasma-nm` | plasmashell crashed when the hotspot was switched off; the hotspot checks its password and works with Wi-Fi off |
 

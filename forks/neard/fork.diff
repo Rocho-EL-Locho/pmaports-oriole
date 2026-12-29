@@ -1,0 +1,20 @@
+--- a/APKBUILD
++++ b/APKBUILD
+@@ -1,5 +1,8 @@
+ # Contributor: Minecrell <minecrell@minecrell.net>
+ maintainer="Achill Gilgenast <achill@achill.org>"
++# Fork of Alpine community/neard (local change for the Pixel 6, not for upstream):
++# 0001: does not use freed memory any more when a tag is taken away while it is read (crash).
++# 0002: a program that writes a tag learns when it is really done.
+ pkgname=neard
+ pkgver=0.20
+ pkgrel=0
+@@ -25,6 +28,8 @@
+ source="
+ 	https://git.kernel.org/pub/scm/network/nfc/neard.git/snapshot/neard-$pkgver.tar.gz
+ 	neard.initd
++	0001-adapter-end-open-requests-when-a-tag-goes-away.patch
++	0002-tag-answer-Write-when-it-is-done.patch
+ 	"
+ 
+ prepare() {

@@ -7,6 +7,8 @@
   down did not close the app drawer; a quick, slightly slanted swipe up did not open it; after a touch was taken away (screen off,
   gesture) the next tap was swallowed. Each case fails with 6.8.4 and works with the fork, in a headless session on a PC with
   simulated touches. **Not tried on the phone yet.**
+- New fork `neard` 0.20-r100, for `oriole-nfc` and the coming kernel with NFC: no longer uses freed memory when a tag is taken away
+  while it is read (482 invalid accesses under valgrind before, none now), and says that a tag is written only when it is.
 - `powerdevil` 6.8.4-r102: the energy settings show the active power profile. They showed "Power Save" if none was configured.
 - `plasma-nm` 6.8.4-r101: the hotspot settings say what a password needs, and the hotspot works while Wi-Fi is switched off, as on
   Android. The latter is not tried yet.

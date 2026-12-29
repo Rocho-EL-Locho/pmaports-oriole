@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 23:40:00 +0100
+Subject: [PATCH] tag: answer Write when it is done
+
+The method answered as soon as the first block was on its way. Whoever took the
+tag away then had half a message on it, and errors were never reported. The
+callback already sends the real answer.
+
+Also forget the message if writing could not start, or every later attempt
+ends in "In progress".
+---
+--- a/src/tag.c
++++ b/src/tag.c
+@@ -519,11 +519,14 @@ static DBusMessage *write_ndef(DBusConnection *conn,
+ 	if (err < 0) {
+ 		g_free(ndef_with_header->data);
+ 		g_free(ndef_with_header);
++		dbus_message_unref(tag->write_msg);
++		tag->write_msg = NULL;
+ 
+ 		return __near_error_failed(msg, -err);
+ 	}
+ 
+-	return g_dbus_create_reply(msg, DBUS_TYPE_INVALID);
++	/* write_cb() answers when it is done; the tag has to stay until then */
++	return NULL;
+ 
+ fail:
+ 	dbus_message_unref(tag->write_msg);
