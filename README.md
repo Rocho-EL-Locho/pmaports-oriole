@@ -43,11 +43,12 @@ the unofficial port [pixel6-nura-postmarketos-unofficial](https://github.com/Roc
 | `gst-plugins-base` | keeps GTK's EGL display alive (second photo in Snapshot crashed) |
 | `networkmanager` | keeps the mobile data connection over suspend |
 | `qt6-qtsvg` | does not draw the content of unsupported SVG elements (the `<clipPath>` of recent GNOME app icons showed as a black square in Plasma) |
-| `powerdevil` | the display stays off when a suspend was aborted |
+| `powerdevil` | the display stays off when a suspend was aborted; charge limit and active power profile in the settings |
 | `kdeconnect` | keeps its links over suspend and does not announce itself again after every wakeup |
 | `ffmpeg` | V4L2 decoders pass their frames as DMA-BUF and can seek, so that Firefox and mpv use the video codec; format lists for the V4L2 encoders |
 | `plasma-camera` | videos: stream in the size of the video, right time stamps (files were broken), hardware encoder |
-| `plasma-nm` | plasmashell crashed when the hotspot was switched off |
+| `plasma-mobile` | swipes on the home screen got lost, after leaving the widget list all of them |
+| `plasma-nm` | plasmashell crashed when the hotspot was switched off; the hotspot checks its password and works with Wi-Fi off |
 
 Each fork follows its upstream recipe. `forks/NAME/fork.conf` names the upstream recipe and our own files,
 `forks/NAME/fork.diff` holds our changes to the upstream APKBUILD. `tools/refresh-fork.py NAME` fetches the current

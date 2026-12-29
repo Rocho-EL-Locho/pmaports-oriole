@@ -1,17 +1,18 @@
 --- a/APKBUILD
 +++ b/APKBUILD
-@@ -1,5 +1,10 @@
+@@ -1,5 +1,11 @@
  # The group tag is just to easily find this APKBUILD by some scripts for automation
  # group=kde-plasma
 +# Fork of Alpine community/plasma-nm (local change for the Pixel 6, not for upstream):
-+# patch 0001 keeps plasmashell from crashing when the hotspot is switched off.
++# patch 0001 keeps plasmashell from crashing when the hotspot is switched off, patch 0002 checks the password of the
++# hotspot and lets it work while Wi-Fi is switched off.
 +# The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
 +# Kirigami's CMake config needs OpenMP. pmbootstrap does not evaluate the case around the packages for the
 +# OpenConnect plugin, so they are listed directly.
  pkgname=plasma-nm
  pkgver=6.8.4
  pkgdesc="Plasma applet written in QML for managing network connections"
-@@ -33,12 +38,14 @@
+@@ -33,12 +39,14 @@
  	mobile-broadband-provider-info
  	modemmanager-qt-dev
  	networkmanager-qt-dev
@@ -26,13 +27,14 @@
  	qtkeychain-dev
  	samurai
  	solid-dev
-@@ -58,13 +65,18 @@
+@@ -58,13 +66,19 @@
  
  subpackages="$pkgname-lang"
  _repo_url="https://invent.kde.org/plasma/plasma-nm.git"
 -source="https://download.kde.org/$_rel/plasma/$pkgver/plasma-nm-$pkgver.tar.xz"
 +source="https://download.kde.org/$_rel/plasma/$pkgver/plasma-nm-$pkgver.tar.xz
 +	0001-wirelessstatus-survive-a-removed-connection.patch
++	0002-hotspot-check-the-password-and-work-with-wi-fi-off.patch
 +	"
  
  build() {

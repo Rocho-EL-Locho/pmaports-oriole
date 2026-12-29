@@ -1,0 +1,121 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 22:30:00 +0100
+Subject: [PATCH] folio: do not lose swipes on the home screen
+
+- Going home from the widget list left the list active out of sight, and an
+  active list blocks all swipes on the home screen. Tapping still worked, only
+  a restart of plasmashell helped. Close the list with the settings view.
+- The direction at the end of a swipe came from the last event, also if that
+  had no movement on the axis. If Qt compresses a quick swipe into one update,
+  this is always so: a swipe down did not close the app drawer, and a swipe to
+  the right went to the wrong page.
+- A swipe counted as horizontal as soon as it went 10 pixels sideways, even if
+  it went much farther up. The larger movement decides now. While the app grid
+  is scrolled down, vertical movements still belong to the grid.
+---
+--- a/containments/homescreens/folio/homescreenstate.cpp
++++ b/containments/homescreens/folio/homescreenstate.cpp
+@@ -1186,7 +1186,15 @@
+ 
+ void HomeScreenState::swipeMoved(qreal totalDeltaX, qreal totalDeltaY, qreal deltaX, qreal deltaY)
+ {
+-    m_movingUp = deltaY > 0;
++    // The direction at the end decides where the view goes. An event without movement on an
++    // axis says nothing about it: SwipeArea sends one right after swipeStarted(), and it is the
++    // only one if Qt compressed the whole swipe into a single update (busy system, quick flick).
++    if (deltaY != 0) {
++        m_movingUp = deltaY > 0;
++    }
++    if (deltaX != 0) {
++        m_movingRight = deltaX > 0;
++    }
+ 
+     switch (m_swipeState) {
+     case SwipeState::DeterminingSwipeType:
+@@ -1205,15 +1213,12 @@
+         Q_EMIT appDrawerGridYChanged(deltaY);
+         break;
+     case SwipeState::SwipingAppDrawerPage:
+-        m_movingRight = deltaX > 0;
+         setAppDrawerPageX(m_appDrawerPageX + deltaX);
+         break;
+     case SwipeState::SwipingPages:
+-        m_movingRight = deltaX > 0;
+         setPageViewX(m_pageViewX + deltaX);
+         break;
+     case SwipeState::SwipingFolderPages:
+-        m_movingRight = deltaX > 0;
+         setFolderViewX(m_folderViewX + deltaX);
+         break;
+     case SwipeState::AwaitingDraggingDelegate:
+@@ -1234,22 +1239,24 @@
+ void HomeScreenState::determineSwipeTypeAfterThreshold(qreal totalDeltaX, qreal totalDeltaY)
+ {
+     // we check if the x or y movement has passed a certain threshold before determining the swipe type
++    // the larger one counts: a thumb never moves straight up, and a quick swipe is long before it is seen here first
++    const bool horizontal = qAbs(totalDeltaX) >= DETERMINE_SWIPE_THRESHOLD && qAbs(totalDeltaX) >= qAbs(totalDeltaY);
+ 
+-    if (qAbs(totalDeltaX) >= DETERMINE_SWIPE_THRESHOLD && (m_viewState == ViewState::PageView || m_viewState == ViewState::SettingsView)) {
++    if (horizontal && (m_viewState == ViewState::PageView || m_viewState == ViewState::SettingsView)) {
+         // select horizontal swipe mode (only if in page view)
+         setSwipeState(SwipeState::SwipingPages);
+ 
+         // ensure no animations are running when starting a swipe
+         m_pageAnim->stop();
+ 
+-    } else if (qAbs(totalDeltaX) >= DETERMINE_SWIPE_THRESHOLD && m_viewState == ViewState::FolderView) {
++    } else if (horizontal && m_viewState == ViewState::FolderView) {
+         // select horizontal swipe mode (only if in page view)
+         setSwipeState(SwipeState::SwipingFolderPages);
+ 
+         // ensure no animations are running when starting a swipe
+         m_folderPageAnim->stop();
+ 
+-    } else if (qAbs(totalDeltaX) >= DETERMINE_SWIPE_THRESHOLD && m_viewState == ViewState::AppDrawerView) {
++    } else if (horizontal && m_viewState == ViewState::AppDrawerView) {
+         // select horizontal swipe mode (only if in page view)
+         setSwipeState(SwipeState::SwipingAppDrawerPage);
+ 
+--- a/containments/homescreens/folio/qml/FolioHomeScreen.qml
++++ b/containments/homescreens/folio/qml/FolioHomeScreen.qml
+@@ -147,7 +147,8 @@
+ 
+             onSwipeStarted: (currentPos, startPos) => {
+                 const deltaX = currentPos.x - startPos.x;
+-                const deltaY = currentPos.y - startPos.y;
++                // while the app grid is scrolled down, vertical movements belong to the grid
++                const deltaY = swipeArea.mode === MobileShell.SwipeArea.HorizontalOnly ? 0 : currentPos.y - startPos.y;
+                 homeScreenState.swipeStarted(deltaX, deltaY);
+             }
+             onSwipeEnded: {
+@@ -159,6 +160,10 @@
+                     homeScreenState.swipeCancelled();
+                     return;
+                 }
++                if (swipeArea.mode === MobileShell.SwipeArea.HorizontalOnly) {
++                    homeScreenState.swipeMoved(totalDeltaX, 0, deltaX, 0);
++                    return;
++                }
+                 homeScreenState.swipeMoved(totalDeltaX, totalDeltaY, deltaX, deltaY);
+             }
+ 
+--- a/containments/homescreens/folio/qml/settings/SettingsComponent.qml
++++ b/containments/homescreens/folio/qml/settings/SettingsComponent.qml
+@@ -155,4 +155,16 @@
+         folio: root.folio
+         homeScreen: root.homeScreen
+     }
++
++    // The settings view can be left without closing the widget list, e.g. by going home. It would
++    // stay active out of sight, and homeScreenInteractive would block all swipes on the home screen.
++    Connections {
++        target: root.folio.HomeScreenState
++
++        function onViewStateChanged() {
++            if (root.folio.HomeScreenState.viewState !== Folio.HomeScreenState.SettingsView) {
++                appletListViewer.requestClose();
++            }
++        }
++    }
+ }

@@ -1,0 +1,32 @@
+--- a/APKBUILD
++++ b/APKBUILD
+@@ -1,5 +1,9 @@
+ # The group tag is just to easily find this APKBUILD by some scripts for automation
+ # group=kde-plasma
++# Fork of Alpine community/plasma-mobile (local change for the Pixel 6, not for upstream):
++# patches 1001 to 1003 keep swipes on the home screen from getting lost.
++# The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
++# Kirigami's CMake config needs OpenMP.
+ maintainer="team/kde <bribbers@disroot.org>"
+ pkgname=plasma-mobile
+ pkgver=6.8.4
+@@ -80,6 +84,9 @@
+ 	99-flashlight.rules
+ 	0001-plasma-mobile-Work-around-Qt6.12-change-that-prevents-taskswitcher-from-loading.patch
+ 	0002-actiondrawer-Avoid-shadowing-the-quick-settings-enab.patch
++	1001-swipearea-only-follow-the-finger-that-started-the-swipe.patch
++	1002-swipearea-end-lost-swipes-and-recognize-diagonal-ones.patch
++	1003-folio-do-not-lose-swipes-on-the-home-screen.patch
+ 	"
+ 
+ build() {
+@@ -87,6 +94,9 @@
+ 		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
+ 		-DCMAKE_INSTALL_PREFIX=/usr \
+ 		-DCMAKE_INSTALL_LIBDIR=lib \
++		-DOpenMP_C_FLAGS=-fopenmp -DOpenMP_CXX_FLAGS=-fopenmp \
++		-DOpenMP_C_LIB_NAMES=gomp -DOpenMP_CXX_LIB_NAMES=gomp \
++		-DOpenMP_gomp_LIBRARY=/usr/lib/libgomp.so \
+ 		-DINSTALL_SYSTEMD_SERVICE=ON
+ 	cmake --build build
+ }

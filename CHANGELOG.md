@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- New fork `plasma-mobile` 6.8.4-r102 (three patches, one of them from KDE's master branch): swipes on the home screen no longer get
+  lost. After going home from the widget list the home screen ignored every swipe until `plasmashell` was restarted; a quick swipe
+  down did not close the app drawer; a quick, slightly slanted swipe up did not open it; after a touch was taken away (screen off,
+  gesture) the next tap was swallowed. Each case fails with 6.8.4 and works with the fork, in a headless session on a PC with
+  simulated touches. **Not tried on the phone yet.**
+- `powerdevil` 6.8.4-r102: the energy settings show the active power profile. They showed "Power Save" if none was configured.
+- `plasma-nm` 6.8.4-r101: the hotspot settings say what a password needs, and the hotspot works while Wi-Fi is switched off, as on
+  Android. The latter is not tried yet.
+
 ## 1.31.0 (2026-12-25)
 
 - New fork `plasma-nm` 6.8.4-r100: `plasmashell` no longer crashes when the WiFi hotspot is switched off. NetworkManager removes
