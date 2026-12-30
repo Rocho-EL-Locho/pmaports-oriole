@@ -1,0 +1,525 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 14:30:00 +0100
+Subject: [PATCH] Tap to focus and expose
+
+Tapping on the view finder did nothing. Send the place to the camera as
+AfWindows with AfMeteringWindows, for cameras that have these controls, and
+show a ring there until the scene changes: the autofocus starts a new search
+by itself then, and the whole picture counts again. Cameras with a fixed focus
+only take the place for the exposure, there it ends after ten seconds.
+
+The place is converted from the picture on the screen, which is turned,
+mirrored with the front camera, and shows the middle of what the sensor sees
+if the shape is different.
+---
+ src/contents/ui/camera/Viewfinder.qml |  60 +++++++++++-
+ src/plasmacamera.cpp                  |  27 ++++++
+ src/plasmacamera.h                    |  21 ++++
+ src/plasmacamera/focusplace.h         | 175 ++++++++++++++++++++++++++++++++++
+ src/plasmacamera/worker.cpp           |  59 ++++++++++++
+ src/plasmacamera/worker.h             |  17 ++++
+ 6 files changed, 358 insertions(+), 1 deletion(-)
+
+diff --git a/src/contents/ui/camera/Viewfinder.qml b/src/contents/ui/camera/Viewfinder.qml
+index 405c20e..1f140f4 100644
+--- a/src/contents/ui/camera/Viewfinder.qml
++++ b/src/contents/ui/camera/Viewfinder.qml
+@@ -35,4 +35,62 @@ Rectangle {
+         width: parent.width
+         height: parent.height
+     }
+-}
+\ No newline at end of file
++
++    // Tap to focus and expose there, until the scene changes
++    MouseArea {
++        anchors.fill: viewfinder
++        anchors.bottomMargin: root.bottomMargin
++        enabled: root.camera.available
++
++        onClicked: (mouse) => {
++            const picture = viewfinder.contentRect;
++            const point = Qt.point((mouse.x - picture.x) / picture.width, (mouse.y - picture.y) / picture.height);
++            if (point.x < 0 || point.x > 1 || point.y < 0 || point.y > 1) {
++                return;
++            }
++            focusRing.place = point;
++            focusRing.appear.restart();
++            root.camera.focusAt(point);
++        }
++    }
++
++    Rectangle {
++        id: focusRing
++
++        // In the picture, 0 to 1
++        property point place
++        property alias appear: appearAnimation
++
++        x: viewfinder.contentRect.x + place.x * viewfinder.contentRect.width - width / 2
++        y: viewfinder.contentRect.y + place.y * viewfinder.contentRect.height - height / 2
++        width: Kirigami.Units.gridUnit * 4
++        height: width
++        radius: width / 2
++
++        color: "transparent"
++        border.color: "white"
++        border.width: 2
++
++        opacity: !root.camera.focusPlaced ? 0 : root.camera.focusSearching ? 1 : 0.6
++        visible: opacity > 0
++
++        Behavior on opacity {
++            NumberAnimation {
++                duration: Kirigami.Units.longDuration
++            }
++        }
++
++        NumberAnimation {
++            id: appearAnimation
++            target: focusRing
++            property: "scale"
++            from: 1.4
++            to: 1
++            duration: Kirigami.Units.longDuration
++            easing.type: Easing.OutCubic
++        }
++    }
++
++    // The place is somewhere else on a screen that has been turned
++    onWidthChanged: root.camera.resetFocus()
++}
+diff --git a/src/plasmacamera.cpp b/src/plasmacamera.cpp
+index 71a5465..df26bc3 100644
+--- a/src/plasmacamera.cpp
++++ b/src/plasmacamera.cpp
+@@ -63,6 +63,12 @@ PlasmaCamera::PlasmaCamera(QObject *parent) : QObject(parent)
+         setBusy(false);
+     });
+ 
++    connect(m_cameraWorker, &Worker::focusPlaceChanged, this, [this](bool active, bool searching) {
++        m_focusPlaced = active;
++        m_focusSearching = searching;
++        Q_EMIT focusPlaceChanged();
++    });
++
+     // get errors from the camera worker
+     connect(m_cameraWorker, &Worker::errorOccurred, this, &PlasmaCamera::setError);
+ 
+@@ -195,6 +201,27 @@ QSize PlasmaCamera::afWindow() const
+     return m_settings.getAfWindow();
+ }
+ 
++void PlasmaCamera::focusAt(const QPointF &point)
++{
++    const QPointF picture = FocusPlace::toPicture(point, m_softwareRotationDegrees, m_mirrorOutput);
++    QMetaObject::invokeMethod(m_cameraWorker, "focusAt", Qt::QueuedConnection, Q_ARG(QPointF, picture));
++}
++
++void PlasmaCamera::resetFocus()
++{
++    QMetaObject::invokeMethod(m_cameraWorker, "resetFocus", Qt::QueuedConnection);
++}
++
++bool PlasmaCamera::focusPlaced() const
++{
++    return m_focusPlaced;
++}
++
++bool PlasmaCamera::focusSearching() const
++{
++    return m_focusSearching;
++}
++
+ int PlasmaCamera::iso() const
+ {
+     return static_cast<int>(m_settings.getGain() * 100);
+diff --git a/src/plasmacamera.h b/src/plasmacamera.h
+index bc9a06e..14d77b3 100644
+--- a/src/plasmacamera.h
++++ b/src/plasmacamera.h
+@@ -58,6 +58,9 @@ class PlasmaCamera : public QObject
+     // Focus
+     // Q_PROPERTY(QSize afWindow READ afWindow WRITE setAfWindow RESET resetAfWindow NOTIFY afWindowChanged)
+ 
++    Q_PROPERTY(bool focusPlaced READ focusPlaced NOTIFY focusPlaceChanged)
++    Q_PROPERTY(bool focusSearching READ focusSearching NOTIFY focusPlaceChanged)
++
+     // Brightness
+     // Q_PROPERTY(int iso READ iso WRITE setIso RESET resetIso NOTIFY settingsChanged)
+     // Q_PROPERTY(int exposureTime READ exposureTime WRITE setExposureTime RESET resetExposureTime NOTIFY settingsChanged)
+@@ -157,6 +160,20 @@ public:
+     // Focus
+     QSize afWindow() const;
+ 
++    /*!
++     * Focus and expose for a place of the picture, until the scene changes or the camera is switched.
++     * Does nothing if the camera cannot do that.
++     * \param point - in the picture as it is shown, 0 to 1 from the top left
++     */
++    Q_INVOKABLE void focusAt(const QPointF &point);
++    Q_INVOKABLE void resetFocus();
++
++    /*!
++     * Whether there is such a place, and whether the camera is still searching the focus there.
++     */
++    bool focusPlaced() const;
++    bool focusSearching() const;
++
+     // Brightness
+     int iso() const;
+     int exposureTime() const;
+@@ -204,6 +221,7 @@ Q_SIGNALS:
+ 
+     // Focus
+     void afWindowChanged(const QSize &newAfWindow);
++    void focusPlaceChanged();
+ 
+     // Settings
+     void settingsChanged(const Settings &settings);
+@@ -315,6 +333,9 @@ private:
+ 
+     FlashMode m_flashMode = FlashOff;
+ 
++    bool m_focusPlaced = false;
++    bool m_focusSearching = false;
++
+     // Whether the camera has been requested to be active (see state for the actual camera state).
+     bool m_active = false;
+ 
+diff --git a/src/plasmacamera/focusplace.h b/src/plasmacamera/focusplace.h
+new file mode 100644
+index 0000000..bebeece
+--- /dev/null
++++ b/src/plasmacamera/focusplace.h
+@@ -0,0 +1,175 @@
++// SPDX-FileCopyrightText: 2026 Rocho-EL-Locho
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++#pragma once
++
++#include <QElapsedTimer>
++#include <QPointF>
++#include <QRect>
++#include <QSize>
++
++#include <algorithm>
++#include <optional>
++
++/**
++ * \brief The place in the picture the user tapped at, where focus and exposure are measured.
++ *
++ * Holds until the scene changes, like in Android's camera applications: the autofocus starts a new search by itself then.
++ */
++class FocusPlace
++{
++public:
++    // Values of libcamera::controls::AfStateEnum
++    enum AfState {
++        Idle,
++        Scanning,
++        Focused,
++        Failed,
++    };
++
++    /*!
++     * Whether there is a place, and whether the camera is still searching there.
++     */
++    bool active() const
++    {
++        return m_step != Step::None;
++    }
++    bool searching() const
++    {
++        return m_step == Step::Requested || m_step == Step::Searching;
++    }
++
++    void set(const QRect &window)
++    {
++        m_window = window;
++        m_send = true;
++        m_step = Step::Requested;
++        m_request = nullptr;
++    }
++
++    /*!
++     * Back to the whole picture. Nothing to tell the camera if it did not know about a place.
++     */
++    void clear()
++    {
++        if (active()) {
++            m_window = QRect();
++            m_send = true;
++        }
++        m_step = Step::None;
++    }
++
++    /*!
++     * The camera has been restarted and knows nothing any more.
++     */
++    void forget()
++    {
++        m_step = Step::None;
++        m_send = false;
++        m_window = QRect();
++        m_request = nullptr;
++    }
++
++    /*!
++     * What to send with this request, if there is something new. An invalid rectangle is the whole picture.
++     */
++    std::optional<QRect> take(const void *request)
++    {
++        if (!m_send) {
++            return std::nullopt;
++        }
++        m_send = false;
++        m_request = request;
++        return m_window;
++    }
++
++    /*!
++     * A frame arrived. Returns true if the place is no longer valid.
++     * \param flash - the light of the flash is at work: the search with it says nothing about the scene
++     */
++    bool update(const void *request, int state, bool flash)
++    {
++        // Without an autofocus nobody tells when the scene has changed
++        constexpr qint64 fixedFocusTimeout = 10000;
++
++        switch (m_step) {
++        case Step::None:
++            return false;
++        case Step::Requested:
++            // Frames that were on their way still tell about the old place
++            if (!m_send && request == m_request) {
++                m_step = Step::Searching;
++                m_timer.start();
++            }
++            break;
++        case Step::Searching:
++            if (state != Scanning) {
++                m_step = Step::Held;
++            }
++            break;
++        case Step::Held:
++            if ((state == Scanning && !flash) || (state == Idle && m_timer.hasExpired(fixedFocusTimeout))) {
++                clear();
++                return true;
++            }
++            break;
++        }
++        return false;
++    }
++
++    /*!
++     * From a point of the picture as it is shown to one of the picture as it comes from the camera, both 0 to 1 from the top left.
++     * \param rotation - clockwise, in degrees, that is applied for showing it
++     * \param mirrored - whether left and right are swapped after that
++     */
++    static QPointF toPicture(QPointF shown, int rotation, bool mirrored)
++    {
++        const qreal x = mirrored ? 1 - shown.x() : shown.x();
++        const qreal y = shown.y();
++        switch (rotation) {
++        case 90:
++            return {y, 1 - x};
++        case 180:
++            return {1 - x, 1 - y};
++        case 270:
++            return {1 - y, x};
++        default:
++            return {x, y};
++        }
++    }
++
++    /*!
++     * The window for the camera around that point.
++     * \param stream - size of the picture; it shows the middle of what the sensor sees
++     * \param full - what the sensor sees, the windows refer to this
++     */
++    static QRect window(QPointF picture, const QSize &stream, const QRect &full)
++    {
++        if (stream.isEmpty() || full.isEmpty()) {
++            return {};
++        }
++
++        // Share of the shorter side, as in the camera application of AOSP
++        constexpr qreal boxSize = 0.2;
++
++        const qreal scale = std::max(qreal(stream.width()) / full.width(), qreal(stream.height()) / full.height());
++        const qreal x = full.x() + full.width() / 2.0 + (picture.x() - 0.5) * stream.width() / scale;
++        const qreal y = full.y() + full.height() / 2.0 + (picture.y() - 0.5) * stream.height() / scale;
++        const int size = qRound(boxSize * std::min(full.width(), full.height()));
++        return QRect(qRound(x - size / 2.0), qRound(y - size / 2.0), size, size).intersected(full);
++    }
++
++private:
++    enum class Step {
++        None,
++        Requested, // not yet with the camera
++        Searching,
++        Held,
++    };
++
++    Step m_step = Step::None;
++    bool m_send = false;
++    QRect m_window;
++    const void *m_request = nullptr;
++    QElapsedTimer m_timer;
++};
+diff --git a/src/plasmacamera/worker.cpp b/src/plasmacamera/worker.cpp
+index 878d591..f1ddeda 100644
+--- a/src/plasmacamera/worker.cpp
++++ b/src/plasmacamera/worker.cpp
+@@ -5,6 +5,8 @@
+ 
+ #include "../plasmacamera.h"
+ 
++#include <array>
++
+ static const QMap<libcamera::PixelFormat, QImage::Format> NATIVE_FORMATS{
+     {libcamera::formats::ABGR8888, QImage::Format_RGBX8888},
+     {libcamera::formats::XBGR8888, QImage::Format_RGBX8888},
+@@ -255,6 +257,57 @@ void Worker::updateFlash(const libcamera::Request *request)
+     }
+ }
+ 
++void Worker::focusAt(const QPointF &point)
++{
++    if (m_state != State::Running || !m_camera || !m_stream || !m_camera->controls().count(&libcamera::controls::AfWindows)
++        || !m_camera->controls().count(&libcamera::controls::AfMetering)) {
++        return;
++    }
++
++    const auto full = m_camera->controls().at(&libcamera::controls::AfWindows).max().get<libcamera::Rectangle>();
++    const libcamera::Size stream = m_stream->configuration().size;
++    const QRect window = FocusPlace::window(point, QSize(stream.width, stream.height), QRect(full.x, full.y, full.width, full.height));
++    if (window.isEmpty()) {
++        return;
++    }
++    qDebug() << "Focus at" << point << "window" << window;
++    m_focusPlace.set(window);
++    emitFocusPlace();
++}
++
++void Worker::resetFocus()
++{
++    m_focusPlace.clear();
++    emitFocusPlace();
++}
++
++void Worker::setFocusControls(libcamera::Request *request)
++{
++    const std::optional<QRect> place = m_focusPlace.take(request);
++    if (!place) {
++        return;
++    }
++
++    if (!place->isValid()) {
++        request->controls().set(libcamera::controls::AfMetering, libcamera::controls::AfMeteringAuto);
++        return;
++    }
++    const std::array windows{libcamera::Rectangle(place->x(), place->y(), place->width(), place->height())};
++    request->controls().set(libcamera::controls::AfMetering, libcamera::controls::AfMeteringWindows);
++    request->controls().set(libcamera::controls::AfWindows, windows);
++}
++
++void Worker::emitFocusPlace()
++{
++    const bool active = m_focusPlace.active();
++    const bool searching = m_focusPlace.searching();
++    if (active != m_focusPlaceActive || searching != m_focusPlaceSearching) {
++        m_focusPlaceActive = active;
++        m_focusPlaceSearching = searching;
++        Q_EMIT focusPlaceChanged(active, searching);
++    }
++}
++
+ void Worker::requestNextFrame()
+ {
+     if (!m_camera) {
+@@ -278,6 +331,7 @@ void Worker::requestNextFrame()
+     // Load our settings onto the camera request's controls
+     m_settings.set(request->controls());
+     setFlashControls(request);
++    setFocusControls(request);
+ 
+     // Queue request in camera for frame
+     m_camera->queueRequest(request);
+@@ -411,6 +465,9 @@ void Worker::processRequestData()
+     m_focusState = request->metadata().get(libcamera::controls::AfState).value_or(libcamera::controls::AfStateIdle);
+     m_lensPosition = request->metadata().get(libcamera::controls::LensPosition).value_or(0.0f);
+ 
++    m_focusPlace.update(request, m_focusState, m_flashStep != FlashStep::None);
++    emitFocusPlace();
++
+     const libcamera::Request *flashRequest = m_flashRequest;
+     updateFlash(request);
+ 
+@@ -457,6 +514,8 @@ void Worker::startViewFinder()
+     m_flashRequest = nullptr;
+     m_imageIsFlashPhoto = false;
+     m_totalExposure = 0.0;
++    m_focusPlace.forget();
++    emitFocusPlace();
+ 
+     /*
+      * https://libcamera.org/api-html/namespacelibcamera.html#a295d1f5e7828d95c0b0aabc0a8baac03
+diff --git a/src/plasmacamera/worker.h b/src/plasmacamera/worker.h
+index 18bfd9c..4b8b53f 100644
+--- a/src/plasmacamera/worker.h
++++ b/src/plasmacamera/worker.h
+@@ -18,6 +18,7 @@
+ #include <libcamera/framebuffer.h>
+ 
+ #include "converter.h"
++#include "focusplace.h"
+ #include "image.h"
+ #include "settings.h"
+ 
+@@ -53,6 +54,9 @@ Q_SIGNALS:
+     void viewFinderFrame(const QImage &frame, qint64 timestamp); // connect to this to get new frames, timestamp in microseconds
+     void stillCaptureFrames(const QQueue<QImage> &frames); // connect to this to get captures
+ 
++    // The place where the user tapped: whether there is one, and whether the camera is still searching there
++    void focusPlaceChanged(bool active, bool searching);
++
+ public Q_SLOTS:
+     // Camera
+     void init(); // worker startup
+@@ -76,6 +80,13 @@ public Q_SLOTS:
+ 
+     void setSettings(const Settings &settings);
+ 
++    /*!
++     * Focus and expose for a place of the picture until the scene changes.
++     * \param point - in the picture as it comes from the camera, 0 to 1 from the top left
++     */
++    void focusAt(const QPointF &point);
++    void resetFocus();
++
+     /*!
+      * Set the size of the stream for videos, restarts a running camera.
+      * An invalid size selects the default stream of the camera (photos).
+@@ -127,6 +138,9 @@ private:
+     void setFlashControls(libcamera::Request *request);
+     void updateFlash(const libcamera::Request *request);
+ 
++    void setFocusControls(libcamera::Request *request);
++    void emitFocusPlace();
++
+     void startViewFinder();
+     void stopViewFinder();
+ 
+@@ -185,6 +199,9 @@ private:
+     // Autofocus of the last frame
+     int m_focusState = 0; // libcamera::controls::AfStateEnum
+     float m_lensPosition = 0.0f; // dioptres
++    FocusPlace m_focusPlace;
++    bool m_focusPlaceActive = false; // as last emitted
++    bool m_focusPlaceSearching = false;
+     // Exposure time in ms times gains of the last frame, 0 if unknown
+     double m_totalExposure = 0.0;
+ 

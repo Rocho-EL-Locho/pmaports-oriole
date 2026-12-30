@@ -10,14 +10,15 @@
 # patch 9007 adds photos with flash (needs the flash controls of libcamera r55 or later),
 # patch 9008 switches the camera off in the background and behind the lock screen,
 # patch 9009 waits for the autofocus before a photo,
-# patch 9010 uses a small stream for the view finder and a second one for photos (needs libcamera r56).
+# patch 9010 uses a small stream for the view finder and a second one for photos (needs libcamera r56),
+# patch 9011 focuses and exposes where the user taps (needs libcamera after r56, otherwise a tap does nothing).
 # The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
 # Kirigami's CMake config needs OpenMP.
 # Contributor: Bart Ribbers <bribbers@disroot.org>
 maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
 pkgname=plasma-camera
 pkgver=26.08.3
-pkgrel=104
+pkgrel=105
 pkgdesc="Camera application for Plasma Mobile"
 # armhf blocked by qt6-qtdeclarative
 arch="all !armhf"
@@ -62,6 +63,7 @@ source="https://download.kde.org/stable/release-service/$pkgver/src/plasma-camer
 	9008-off-in-the-background.patch
 	9009-wait-for-focus.patch
 	9010-photo-stream.patch
+	9011-tap-to-focus.patch
 	"
 
 build() {
@@ -97,4 +99,5 @@ b2d60058568ececfe4931dd7f3a5d47593a45782be7f7a1f53b24b44511a4fe68fdca3ff3ab442e1
 615fe35adcec4a4a438474ad6f4bf4d086701206a33804ca3567c78d4889c349dd71b7c7051667c5ae7245a35941e66c8192b59fe4114bfdc3456714b57252a0  9008-off-in-the-background.patch
 b7f97298be388f5f596686fdc4940dc3f7e26fc31584c476c0d96ab0962e60f87a54a0f1daec91bd90b761cb8a15f43e941ec3c1c8fbb2eac09d2ce342be4a12  9009-wait-for-focus.patch
 4f3f51f0fde9a31c36deb7b2a8303ffe8036dfefaffd886790b8c863bbc0b8a0f0b386dfed2c5c22347772ab658e554103188ca2dc471094f35992b43795370a  9010-photo-stream.patch
+85ea08b36a5c3a1f4c327edb7f84d6f10e937d7c7bcf6c88f67537ba12c17f44fb8dd988105fc7e950e79acf2e134136a47ed6932d77aa9d2a1f32e95fe5b364  9011-tap-to-focus.patch
 "

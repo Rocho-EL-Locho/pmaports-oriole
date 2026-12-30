@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `plasma-camera` 26.08.3-r105: tap on the view finder to focus and expose there, with a ring at that place, until the scene changes.
+  Needs the coming libcamera after r56, and the coming service of `oriole-camera` for the exposure. Tried with simulated parts (the
+  view finder with a stand-in for the camera, the conversion for all rotations), **not on the phone yet**.
 - New fork `plasma-mobile` 6.8.4-r102 (three patches, one of them from KDE's master branch): swipes on the home screen no longer get
   lost. After going home from the widget list the home screen ignored every swipe until `plasmashell` was restarted; a quick swipe
   down did not close the app drawer; a quick, slightly slanted swipe up did not open it; after a touch was taken away (screen off,
