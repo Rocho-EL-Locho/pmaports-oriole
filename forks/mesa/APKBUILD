@@ -5,7 +5,7 @@
 maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
 pkgname=mesa
 pkgver=26.3.3
-pkgrel=100
+pkgrel=101
 pkgdesc="Mesa DRI OpenGL library"
 url="https://www.mesa3d.org"
 arch="all"
