@@ -1,8 +1,8 @@
 # Sensor service of the Google Pixel 6, built from https://github.com/Rocho-EL-Locho/oriole-sensors
 pkgname=oriole-sensors
-pkgver=1.1.0
+pkgver=1.1.1
 pkgrel=0
-pkgdesc="Google Pixel 6: AoC sensor hub, rotation, compass, ambient light and proximity over net.hadess.SensorProxy"
+pkgdesc="Google Pixel 6: AoC sensor hub, rotation, ambient light and proximity over net.hadess.SensorProxy"
 url="https://github.com/Rocho-EL-Locho/oriole-sensors"
 arch="aarch64"
 license="GPL-3.0-or-later"
@@ -23,5 +23,5 @@ package() {
 }
 
 sha512sums="
-b239a058cf7c1c49cda40f0d5f8b2209a42fdaaf3c7a516db7d630f50a5bca3befdb98f440f533fc611d1f43ce4025f9eeab34c06ad34344114cfce0914dfb6f  oriole-sensors-1.1.0.tar.gz
+c30104ffa2dba75ae80cee8001e0872a444daf10ed9f908d313f21f4f5d2c721242af6d6195e95bea4ce8cced9e45ac33eb1a6ecb26e535f1306985d1dd0d6a1  oriole-sensors-1.1.1.tar.gz
 "

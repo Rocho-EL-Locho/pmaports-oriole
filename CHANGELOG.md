@@ -29,14 +29,14 @@ What was tried on the phone is said with each entry, everything else only ran on
   exposure, `oriole-camera` 1.2.0 with a rebuilt exposure service in `oriole-camera-android`. Focus with the main camera is tried on the
   phone, **exposure, front camera and video are not**.
 - `libcamera` r57 also avoids bands under lamps that flicker with the mains. **Not tried under a real lamp yet.**
-- `oriole-sensors` 1.1.0: compass for map programs, the learned calibration of the sensors survives a restart, and `oriole-gestures` can
-  ask how the phone lies. **Whether the heading is right is not tried on the phone yet.**
+- `oriole-sensors` 1.1.1: `oriole-gestures` can ask how the phone lies, for the ringtone. **Not tried on the phone yet.** (There is still
+  no compass: ours never showed a heading on the phone and was taken out again.)
 - `plasma-nm` 6.8.4-r101: the hotspot settings say what a password needs, and the hotspot works while Wi-Fi is switched off, as on
   Android. The latter is tried on the phone.
 - `oriole-audio` 1.0.1-r1 depends on the PulseAudio variant of `postmarketos-base-ui`. New installations got PipeWire since
   2026-12-22, but our audio profile, the speaker tuning and the sound of calls are made for PulseAudio only.
 - `mesa` 26.3.3-r101: rebuilt for libdisplay-info 0.4; with r100 the Vulkan drivers (`mesa-vulkan-*`) kept a system from updating.
-  **Not on the phone yet.**
+  Runs on the phone, Firefox and the camera look as before.
 
 ## 1.31.0 (2026-12-25)
 
