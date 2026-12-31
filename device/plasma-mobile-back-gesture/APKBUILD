@@ -3,7 +3,7 @@
 # update. Until then the program falls back to the KWin script (taps at the screen edge are lost).
 pkgname=plasma-mobile-back-gesture
 pkgver=1.0.0
-pkgrel=0
+pkgrel=1
 pkgdesc="Android's back gesture for Plasma Mobile (edge swipe, arrow, haptic tick)"
 url="https://github.com/Rocho-EL-Locho/plasma-mobile-back-gesture"
 arch="aarch64"

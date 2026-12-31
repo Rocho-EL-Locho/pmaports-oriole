@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `plasma-mobile-back-gesture` 1.0.0-r1: rebuilt for KWin 6.8.4-r5
 - `plasma-camera` 26.08.3-r105: tap on the view finder to focus and expose there, with a ring at that place, until the scene changes.
   Needs the coming libcamera after r56, and the coming service of `oriole-camera` for the exposure. Tried with simulated parts (the
   view finder with a stand-in for the camera, the conversion for all rotations), **not on the phone yet**.
