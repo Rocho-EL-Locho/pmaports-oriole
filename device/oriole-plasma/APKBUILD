@@ -1,12 +1,12 @@
 # Plasma Mobile settings of the Google Pixel 6, built from https://github.com/Rocho-EL-Locho/oriole-plasma
 pkgname=oriole-plasma
-pkgver=1.3.0
+pkgver=1.4.0
 pkgrel=0
 pkgdesc="Google Pixel 6: Plasma Mobile settings (alarms ring to the end, brightness curve, one PIN prompt, KDE Connect)"
 url="https://github.com/Rocho-EL-Locho/oriole-plasma"
 arch="noarch"
 license="GPL-3.0-or-later"
-depends="python3 py3-gobject3 oriole-sensors kconfig libkscreen pulseaudio-utils"
+depends="python3 py3-gobject3 py3-evdev py3-phonenumbers vdirsyncer oriole-sensors kconfig libkscreen pulseaudio-utils"
 replaces="device-google-oriole"
 source="$pkgname-$pkgver.tar.gz::https://github.com/Rocho-EL-Locho/oriole-plasma/archive/refs/tags/v$pkgver.tar.gz"
 options="!check"	# tests run in the repository ("make check")
@@ -16,5 +16,5 @@ package() {
 }
 
 sha512sums="
-f0167e700628bc2003ec7f0d7b37c97692d9124cce72f856d08a52bb4a30adb2a91021cdc57291450f563bc19d3c3d79d4e9f452ae6a5d8f08e9bd17f4b4ee3d  oriole-plasma-1.3.0.tar.gz
+a3a75eb86828f9e2befcb9d79ea67d56887485bde197a5558681fe6b37911e6656d890b277481a783897a4614de9dc0a70bd3e88ff7f5f5fbf2c9cc46a8dcee1  oriole-plasma-1.4.0.tar.gz
 "

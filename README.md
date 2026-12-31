@@ -24,7 +24,7 @@ the unofficial port [pixel6-nura-postmarketos-unofficial](https://github.com/Roc
 |---|---|
 | `device-google-oriole` | `deviceinfo`, kernel command line, initramfs modules |
 | `linux-postmarketos-gs101` | [linux-gs101](https://github.com/Rocho-EL-Locho/linux-gs101), [bcmdhd-gs101](https://github.com/Rocho-EL-Locho/bcmdhd-gs101), [cpif-gs101](https://github.com/Rocho-EL-Locho/cpif-gs101) |
-| `oriole-system` | [oriole-system](https://github.com/Rocho-EL-Locho/oriole-system): suspend, Wi-Fi recovery, charging mode, time |
+| `oriole-system` | [oriole-system](https://github.com/Rocho-EL-Locho/oriole-system): suspend, Wi-Fi recovery, charging mode, time, NFC tags |
 | `oriole-audio` | [oriole-audio](https://github.com/Rocho-EL-Locho/oriole-audio): speaker tuning, microphone, voice |
 | `oriole-gnss` | [oriole-gnss](https://github.com/Rocho-EL-Locho/oriole-gnss): GPS |
 | `oriole-sensors` | [oriole-sensors](https://github.com/Rocho-EL-Locho/oriole-sensors): sensors through the AoC |
@@ -43,10 +43,10 @@ the unofficial port [pixel6-nura-postmarketos-unofficial](https://github.com/Roc
 | `gst-plugins-base` | keeps GTK's EGL display alive (second photo in Snapshot crashed) |
 | `networkmanager` | keeps the mobile data connection over suspend |
 | `qt6-qtsvg` | does not draw the content of unsupported SVG elements (the `<clipPath>` of recent GNOME app icons showed as a black square in Plasma) |
-| `powerdevil` | the display stays off when a suspend was aborted; charge limit and active power profile in the settings |
+| `powerdevil` | the display stays off when a suspend was aborted; charge limit and active power profile in the settings; the camera key does not lock the phone |
 | `kdeconnect` | keeps its links over suspend and does not announce itself again after every wakeup |
 | `ffmpeg` | V4L2 decoders pass their frames as DMA-BUF and can seek, so that Firefox and mpv use the video codec; format lists for the V4L2 encoders |
-| `plasma-camera` | videos: stream in the size of the video, right time stamps (files were broken), hardware encoder |
+| `plasma-camera` | videos: stream in the size of the video, right time stamps (files were broken), hardware encoder; photo flash; tap to focus and expose |
 | `neard` | used freed memory and crashed when an NFC tag was taken away while it was read; reported a tag as written before it was |
 | `plasma-mobile` | swipes on the home screen got lost, after leaving the widget list all of them |
 | `plasma-nm` | plasmashell crashed when the hotspot was switched off; the hotspot checks its password and works with Wi-Fi off |

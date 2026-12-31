@@ -1,24 +1,42 @@
 # Changelog
 
-## Unreleased
+## 1.32.0 (2026-12-31)
 
-- `plasma-mobile-back-gesture` 1.0.0-r1: rebuilt for KWin 6.8.4-r5
-- `powerdevil` 6.8.4-r103: the power key locks 400 ms after it is released, and the lock can be dropped until then (`keepUnlocked()` on
-  the bus), so that `oriole-gestures` opens the camera without locking first, as on Android. Not on the phone yet.
-- `mesa` 26.3.3-r101: rebuilt for libdisplay-info 0.4; with r100 the Vulkan drivers (`mesa-vulkan-*`) kept a system from updating
-- `plasma-camera` 26.08.3-r105: tap on the view finder to focus and expose there, with a ring at that place, until the scene changes.
-  Needs the coming libcamera after r56, and the coming service of `oriole-camera` for the exposure. Tried with simulated parts (the
-  view finder with a stand-in for the camera, the conversion for all rotations), **not on the phone yet**.
+What was tried on the phone is said with each entry, everything else only ran on a PC.
+
+- `linux-postmarketos-gs101` 7.3.11-r340 (linux-gs101 v7.3.11-r340): NFC. Together with it:
+  - New fork `neard` 0.20-r100: no longer uses freed memory when a tag is taken away while it is read (482 invalid accesses under
+    valgrind before, none now), and says that a tag is written only when it is. Alpine's build can crash there, `oriole-system`
+    refuses it.
+  - `oriole-system` 1.13.0: `oriole-nfc` shows links and Wi-Fi access data of tags.
+  - Tried on the phone with a bank card: found every time, also after sleep and next to camera and flashlight. **Reading and writing
+    NTAG tags and the power use over a longer sleep are not tried yet.**
+- `oriole-system` 1.13.0 also stays awake with a dark display while something plays, and Firefox prefers the hardware encoder for
+  internet calls. **Neither is tried on the phone yet.**
+- `plasma-mobile-back-gesture` 1.0.0-r1: rebuilt for KWin 6.8.4-r5. Without it the back gesture and taps at the edge of the screen get
+  lost after the update of KWin. Tried on the phone.
 - New fork `plasma-mobile` 6.8.4-r102 (three patches, one of them from KDE's master branch): swipes on the home screen no longer get
   lost. After going home from the widget list the home screen ignored every swipe until `plasmashell` was restarted; a quick swipe
   down did not close the app drawer; a quick, slightly slanted swipe up did not open it; after a touch was taken away (screen off,
-  gesture) the next tap was swallowed. Each case fails with 6.8.4 and works with the fork, in a headless session on a PC with
-  simulated touches. **Not tried on the phone yet.**
-- New fork `neard` 0.20-r100, for `oriole-nfc` and the coming kernel with NFC: no longer uses freed memory when a tag is taken away
-  while it is read (482 invalid accesses under valgrind before, none now), and says that a tag is written only when it is.
-- `powerdevil` 6.8.4-r102: the energy settings show the active power profile. They showed "Power Save" if none was configured.
+  gesture) the next tap was swallowed. Tried on the phone.
+- Pressing the power key twice opens the camera without locking the phone first, as on Android. Tried on the phone. Needs both:
+  - `powerdevil` 6.8.4-r103: the power key locks 400 ms after it is released, and the lock can be dropped until then
+    (`keepUnlocked()` on the bus). The energy settings show the active power profile, they showed "Power Save" if none was configured
+    (this part is not tried on the phone yet).
+  - `oriole-plasma` 1.4.0 with the new `oriole-gestures`. Also new there and **not tried on the phone yet**: turning the ringing phone
+    over ends the ringtone, `oriole-apps` (one set of apps), `oriole-dav` (contacts and calendars from a server).
+- Tap to focus and expose in the camera. Needs `libcamera` r57 (libcamera-gs101 v0.8.0-r57), `plasma-camera` 26.08.3-r105 and, for the
+  exposure, `oriole-camera` 1.2.0 with a rebuilt exposure service in `oriole-camera-android`. Focus with the main camera is tried on the
+  phone, **exposure, front camera and video are not**.
+- `libcamera` r57 also avoids bands under lamps that flicker with the mains. **Not tried under a real lamp yet.**
+- `oriole-sensors` 1.1.0: compass for map programs, the learned calibration of the sensors survives a restart, and `oriole-gestures` can
+  ask how the phone lies. **Whether the heading is right is not tried on the phone yet.**
 - `plasma-nm` 6.8.4-r101: the hotspot settings say what a password needs, and the hotspot works while Wi-Fi is switched off, as on
-  Android. The latter is not tried yet.
+  Android. The latter is tried on the phone.
+- `oriole-audio` 1.0.1-r1 depends on the PulseAudio variant of `postmarketos-base-ui`. New installations got PipeWire since
+  2026-12-22, but our audio profile, the speaker tuning and the sound of calls are made for PulseAudio only.
+- `mesa` 26.3.3-r101: rebuilt for libdisplay-info 0.4; with r100 the Vulkan drivers (`mesa-vulkan-*`) kept a system from updating.
+  **Not on the phone yet.**
 
 ## 1.31.0 (2026-12-25)
 

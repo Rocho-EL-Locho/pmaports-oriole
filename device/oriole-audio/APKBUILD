@@ -1,12 +1,13 @@
 # Audio of the Google Pixel 6, built from https://github.com/Rocho-EL-Locho/oriole-audio
 pkgname=oriole-audio
 pkgver=1.0.1
-pkgrel=0
+pkgrel=1
 pkgdesc="Google Pixel 6: AoC sound card bring-up, Android's speaker tuning, voice-call processing, PulseAudio profile"
 url="https://github.com/Rocho-EL-Locho/oriole-audio"
 arch="aarch64"
 license="GPL-3.0-or-later"
-depends="python3 setpriv pulseaudio-utils alsa-utils e2fsprogs-extra"
+# our profile, the speaker tuning and the voice call part work with PulseAudio; postmarketOS picks PipeWire since 2026-12-22
+depends="python3 setpriv pulseaudio-utils alsa-utils e2fsprogs-extra postmarketos-base-ui-audio-backend-pulseaudio"
 # took these files over from the device package (r71 and older) and klang-google-oriole
 replaces="device-google-oriole klang-google-oriole"
 source="$pkgname-$pkgver.tar.gz::https://github.com/Rocho-EL-Locho/oriole-audio/archive/refs/tags/v$pkgver.tar.gz"

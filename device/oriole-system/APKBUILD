@@ -1,12 +1,13 @@
 # System services of the Google Pixel 6, built from https://github.com/Rocho-EL-Locho/oriole-system
 pkgname=oriole-system
-pkgver=1.12.0
+pkgver=1.13.0
 pkgrel=0
-pkgdesc="Google Pixel 6: suspend like Android, Wi-Fi recovery, charging display, boot marker, haptics calibration"
+pkgdesc="Google Pixel 6: suspend like Android, Wi-Fi recovery, charging display, boot marker, haptics calibration, NFC tags"
 url="https://github.com/Rocho-EL-Locho/oriole-system"
 arch="aarch64"
 license="GPL-3.0-or-later"
-depends="python3 py3-cairo tuned iw e2fsprogs-extra"
+# only our build of neard (forks/neard): Alpine's uses freed memory when a tag is taken away while it is read
+depends="python3 py3-cairo py3-gobject3 neard !neard<0.20-r100 tuned iw e2fsprogs-extra"
 # took these files over from the device package (r70 and older)
 replaces="device-google-oriole"
 checkdepends="python3"
@@ -18,5 +19,5 @@ package() {
 }
 
 sha512sums="
-8124e9c98e78fd50185c1832980f9d87dc3da1463e4620cc7762b1f1a3dd3a4494da5196a681a74268c520e8da0bdfc8dee307b7f37f75deb6277d20781fa579  oriole-system-1.12.0.tar.gz
+2df9dc8e64a79c46d4749b563ddce150ec1aae5df90f6c88b22822410675ab931b98874240f474e7f317567d5cc970a94a7196910f74da51f3ea8f07d904ec54  oriole-system-1.13.0.tar.gz
 "
