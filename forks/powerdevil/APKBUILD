@@ -3,13 +3,14 @@
 # Fork of Alpine community/powerdevil (local change for the Pixel 6, not for upstream):
 # patch 0001 keeps the display off when a suspend was aborted (no wakeup source counted), like Android,
 # patch 0002 adds a charge limit to the energy settings of phones, patch 0003 shows the active power profile there.
+# patch 0004 lets oriole-gestures drop the lock when the power key is pressed twice for the camera.
 # The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
 # Kirigami's CMake config needs OpenMP.
 # Contributor: team/kde <bribbers@disroot.org>
 maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
 pkgname=powerdevil
 pkgver=6.8.4
-pkgrel=102
+pkgrel=103
 pkgdesc="Manages the power consumption settings of a Plasma Shell"
 # armhf blocked by qt6-qtdeclarative -> ki18n
 arch="all !armhf"
@@ -66,6 +67,7 @@ source="https://download.kde.org/$_rel/plasma/$pkgver/powerdevil-$pkgver.tar.xz
 	0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch
 	0002-kcm_mobile-add-a-charge-limit.patch
 	0003-kcm_mobile-show-the-active-power-profile.patch
+	0004-dpms-the-lock-of-the-power-key-can-be-dropped.patch
 	"
 
 build() {
@@ -92,4 +94,5 @@ sha512sums="
 228e02c21256364263d225529721d7a2d4cbabb7990efda83685121f867094ce0a8be5cab4551f2fa964be7be992aacac73413e377dca0938f768fe73ac67edd  0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch
 82e01e76d9c26a80a735101d2e5f24d38b5ae56fb8814b7261501b8b59824e24a1d2e0f4afd82d49ff2044f0eeab5e40794b18a1ee18ab4a3a77365c6bb3735a  0002-kcm_mobile-add-a-charge-limit.patch
 0e4b2b1bd0c27c97e114be902c730ccbf1b2644fafddbdca4bbb17cad53525a44230087254e71cc1106f2a82bb0c85b8ead43544d9c3941794593304761ebc8b  0003-kcm_mobile-show-the-active-power-profile.patch
+d3c4947ab4c549dff9d1a94c5d42839477da56d75a9ac47e7d2292ff8a8b0051ea3dbb898d8d0dbfc73036255c28bb486b52a3d3121875ef57591c44cf5bbd58  0004-dpms-the-lock-of-the-power-key-can-be-dropped.patch
 "

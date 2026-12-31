@@ -3,6 +3,8 @@
 ## Unreleased
 
 - `plasma-mobile-back-gesture` 1.0.0-r1: rebuilt for KWin 6.8.4-r5
+- `powerdevil` 6.8.4-r103: the power key locks 400 ms after it is released, and the lock can be dropped until then (`keepUnlocked()` on
+  the bus), so that `oriole-gestures` opens the camera without locking first, as on Android. Not on the phone yet.
 - `mesa` 26.3.3-r101: rebuilt for libdisplay-info 0.4; with r100 the Vulkan drivers (`mesa-vulkan-*`) kept a system from updating
 - `plasma-camera` 26.08.3-r105: tap on the view finder to focus and expose there, with a ring at that place, until the scene changes.
   Needs the coming libcamera after r56, and the coming service of `oriole-camera` for the exposure. Tried with simulated parts (the
