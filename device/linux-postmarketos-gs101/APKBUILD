@@ -3,7 +3,7 @@
 maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
 pkgname=linux-postmarketos-gs101
 pkgver=7.3.11
-pkgrel=339
+pkgrel=340
 pkgdesc="Google gs101 (Pixel 6 Series) close-to-mainline kernel"
 arch="aarch64"
 _carch="arm64"
@@ -33,12 +33,12 @@ makedepends="
 	zstd
 "
 
-# Source: https://github.com/Rocho-EL-Locho/linux-gs101 (Linux 7.3.10 + the gs101 parts of the postmarketOS SoC tree
+# Source: https://github.com/Rocho-EL-Locho/linux-gs101 (Linux 7.3.11 + the gs101 parts of the postmarketOS SoC tree
 # tensor-master e8f42849 + our changes, one commit each), out-of-tree: Google's bcmdhd for the BCM4389 (Wi-Fi) from
 # bcmdhd-gs101 and Google's cpif (modem) from cpif-gs101, each with our changes.
 _config="config-$_flavor.$arch"
 # tag of linux-gs101 the code comes from (pkgrel can be higher for packaging changes)
-_tag="7.3.11-r339"
+_tag="7.3.11-r340"
 _bcmdhd_ver="1.4"
 _cpif_ver="1.1"
 source="
@@ -108,8 +108,8 @@ package() {
 }
 
 sha512sums="
-d04ff33ca937acd6631622336ad4e69031cf4935464218b796702e327a9187311901701c5aaefed3616bf23889d781d5eb88063fbd41d5fea644d97d0c5bc8e9  linux-gs101-7.3.11-r339.tar.gz
+342bcecbf296121ef49e09fcba14a495c39f70d9a762d03eefd91e682adcb9ea7cf690c0c79d576c5fa1e84823d3f1583803ebf92b2ea64adc41731f82fdcf3f  linux-gs101-7.3.11-r340.tar.gz
 975e531ee10dc8cabafc41a1a0e7a1091ec1c3323c2c994d1635fe059e43be37f5d2bbd3ade06dcda3fb6de390490ddb9a2f79725235b6ee879b397abb9c2cba  bcmdhd-gs101-1.4.tar.gz
 b99d072c4e6220c881246320274e0d3764fb9dc71bc22c569eef18e9027f1e355282d5e7884c8cd7eaf155ee71516e60727adbdc6723d2120372d005618b8d55  cpif-gs101-1.1.tar.gz
-9a3afd6daadb65f24df13b631378a6d41b1f76fc0436108a99ff90b273b89c3d6b1d80f87a5592ecb70e55aec18bd08f2bc4b8a1511d901102487408529a60a0  config-postmarketos-gs101.aarch64
+37876a2c92c0a6a4193e48044588fac510c8d1e98d0a38fa3fd58753997be2ff7b036b766e898457f7b9cefe121c7917289ec98dd1be5e6360d9ea494c73efde  config-postmarketos-gs101.aarch64
 "
