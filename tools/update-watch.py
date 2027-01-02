@@ -16,7 +16,9 @@ Checks
   plasma-camera, plasma-mobile, plasma-nm, neard): a newer version in the Alpine/postmarketOS repositories than the one
   the fork is based on (Alpine replaces the fork on the next `apk upgrade`, or the fork misses fixes);
 - plasma-mobile-back-gesture: a new KWin version, because the KWin plugin has to be rebuilt for each KWin version;
-- PipeWire: a newer version than the one the camera plugin in forks/libcamera is built from.
+- PipeWire: a newer version than the one the camera plugin in forks/libcamera is built from;
+- published packages (oriole-packages): a library they were built with that no repository has any more. They need a
+  rebuild even though their own version did not change, and until then they can keep a system from updating.
 
 State (versions already reported, forks still waiting for their pull request, the KWin version last seen) is kept in $XDG_STATE_HOME/oriole-update-watch/state.json,
 so a finding is reported once. Needs python3 with network access and, for --issues, a GitHub token with permission to
@@ -24,6 +26,7 @@ write issues: $GITHUB_TOKEN, else the file $UPDATE_WATCH_TOKEN_FILE (default ~/.
 else a logged-in `gh`.
 """
 import base64
+import functools
 import io
 import json
 import os
@@ -52,6 +55,7 @@ INDEXES = [
     "http://mirror.postmarketos.org/postmarketos/main",
     "http://mirror.postmarketos.org/postmarketos/extra-repos/systemd/main",
 ]
+PUBLISHED = "https://rocho-el-locho.github.io/oriole-packages"      # our own packages, built from these recipes
 FORKS = {"mesa": "forks/mesa", "gst-plugins-base": "forks/gst-plugins-base", "networkmanager": "forks/networkmanager",
          "qt6-qtsvg": "forks/qt6-qtsvg", "powerdevil": "forks/powerdevil",
          "kdeconnect": "forks/kdeconnect", "ffmpeg": "forks/ffmpeg",
@@ -97,25 +101,52 @@ def newer(a, b):
 
 # ---------- sources ----------
 
+@functools.lru_cache(maxsize=None)
+def apkindex(base):
+    """the packages of a repository, each as a dict of its APKINDEX fields (P name, V version, o origin, D, p ...)"""
+    with tarfile.open(fileobj=io.BytesIO(get("%s/%s/APKINDEX.tar.gz" % (base, ARCH)))) as t:
+        text = t.extractfile("APKINDEX").read().decode()
+    blocks = (dict(line.split(":", 1) for line in block.splitlines() if len(line) > 2 and line[1] == ":")
+              for block in text.split("\n\n"))
+    return [f for f in blocks if "P" in f]
+
+
 def apkindex_versions(names):
     """highest version of each package name over all INDEXES, as (version, rel, repo)"""
     best = {}
     for base in INDEXES:
         try:
-            data = get("%s/%s/APKINDEX.tar.gz" % (base, ARCH))
+            packages = apkindex(base)
         except Exception as e:  # noqa: BLE001 – one repository being down must not stop the others
             print("warning: %s: %s" % (base, e), file=sys.stderr)
             continue
-        with tarfile.open(fileobj=io.BytesIO(data)) as t:
-            text = t.extractfile("APKINDEX").read().decode()
-        for block in text.split("\n\n"):
-            f = dict(line.split(":", 1) for line in block.splitlines() if len(line) > 2 and line[1] == ":")
-            if f.get("P") in names:
+        for f in packages:
+            if f["P"] in names:
                 ver, rel = split_rel(f["V"])   # compare like apk: the 9999 prefix of postmarketOS forks counts
                 cur = best.get(f["P"])
                 if cur is None or key(ver) > key(cur[0]) or (ver == cur[0] and rel > cur[1]):
                     best[f["P"]] = (ver, rel, base.split("//", 1)[1])
     return best
+
+
+def libraries(field):
+    """the so: names in a D: (needs) or p: (provides) field, without their versions"""
+    return {re.split("[<>=~]", x)[0] for x in field.split() if x.startswith("so:")}
+
+
+def missing_libraries():
+    """{(origin, version): {library: [our packages that need it]}} for libraries that no repository provides"""
+    try:
+        ours = apkindex(PUBLISHED)
+        provided = set().union(*(libraries(f.get("p", "")) for base in [PUBLISHED, *INDEXES] for f in apkindex(base)))
+    except Exception as e:  # noqa: BLE001 – with one repository missing, its libraries would all look gone
+        print("warning: libraries of our packages not checked: %s" % e, file=sys.stderr)
+        return {}
+    out = {}
+    for f in ours:
+        for lib in libraries(f.get("D", "")) - provided:
+            out.setdefault((f.get("o", f["P"]), f["V"]), {}).setdefault(lib[3:], []).append(f["P"])
+    return out
 
 
 def kernel_releases():
@@ -196,6 +227,15 @@ def findings(state):
                     "The subpackage `pipewire-spa-libcamera` of `forks/libcamera` is built from PipeWire %s. Set "
                     "`_pw_ver=%s` and its checksum, bump pkgrel and check that Snapshot still finds the cameras."
                     % (pw, v)))
+
+    for (name, ver), libs in sorted(missing_libraries().items()):
+        out.append(("rebuild:%s:%s:%s" % (name, ver, ",".join(sorted(libs))),
+                    "Rebuild %s %s: %s no longer available" % (name, ver, ", ".join(sorted(libs))),
+                    "Our published packages need libraries that neither Alpine, postmarketOS nor our own repository has "
+                    "any more:\n\n%s\n\nUntil they are rebuilt and published, they cannot be installed and can keep a "
+                    "system from updating. Raise pkgrel, build against the current libraries and publish."
+                    % "\n".join("- `%s`: %s" % (lib, ", ".join("`%s`" % p for p in sorted(libs[lib])))
+                                for lib in sorted(libs))))
 
     if "kwin" in idx:
         ver, rel, repo = idx["kwin"]

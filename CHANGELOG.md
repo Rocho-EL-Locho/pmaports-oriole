@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The update watcher names published packages that need a rebuild: a library they were built with is no longer in any of the
+  repositories, as with `mesa` 26.3.3-r100 and libdisplay-info 0.4. If a repository cannot be read, this check is left out.
+
 ## 1.32.0 (2026-12-31)
 
 What was tried on the phone is said with each entry, everything else only ran on a PC.
