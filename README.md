@@ -87,6 +87,7 @@ systemd edition of postmarketOS edge). Files that exist only in the target are k
 
 `tools/update-watch.py` compares the recipes with upstream: Linux stable releases for the kernel, libcamera releases,
 the Alpine and postmarketOS versions of the forks, and KWin (the back gesture has to be rebuilt for each KWin version).
+It also names published packages that need a rebuild because a library they were built with is gone from the repositories.
 With `--issues` it opens one issue per finding in the main project; with `--pull-requests` it also regenerates a fork
 whose upstream moved and opens a pull request here. It runs daily on the build machine:
 

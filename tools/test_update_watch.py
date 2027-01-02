@@ -5,6 +5,7 @@ import importlib.util
 import io
 import os
 import subprocess
+import tarfile
 import unittest
 import unittest.mock
 import urllib.error
@@ -35,6 +36,61 @@ class Versions(unittest.TestCase):
         self.assertEqual(uw.split_rel("26.3.2-r0"), ("26.3.2", 0))
         self.assertEqual(uw.split_rel("99991.58.0-r2"), ("99991.58.0", 2))
 
+
+
+def index(*packages):
+    """an APKINDEX.tar.gz of (name, version, origin, needs, provides)"""
+    text = "\n".join("P:%s\nV:%s\no:%s\nD:%s\np:%s\n" % p for p in packages).encode()
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as t:
+        info = tarfile.TarInfo("APKINDEX")
+        info.size = len(text)
+        t.addfile(info, io.BytesIO(text))
+    return buf.getvalue()
+
+
+class Rebuilds(unittest.TestCase):
+    """mesa 26.3.3-r100 was built with libdisplay-info 0.3, then Alpine moved to 0.4"""
+
+    def setUp(self):
+        self.repos = {b: index() for b in uw.INDEXES}
+        self.repos[uw.PUBLISHED] = index(
+            ("mesa-gbm", "26.3.3-r100", "mesa", "so:libc.musl-aarch64.so.1", "so:libgbm.so.1=1.0.0"),
+            ("mesa-vulkan-intel", "26.3.3-r100", "mesa", "mesa=26.3.3-r100 so:libdisplay-info.so.3 so:libgbm.so.1", ""),
+            ("mesa-vulkan-ati", "26.3.3-r100", "mesa", "so:libdisplay-info.so.3 !old-mesa", ""))
+        self.alpine("so:libdisplay-info.so.3=0.3.0")
+        p = unittest.mock.patch.object(uw, "get", lambda url: self.repos[url.rsplit("/", 2)[0]])
+        p.start()
+        self.addCleanup(p.stop)
+        self.addCleanup(uw.apkindex.cache_clear)
+
+    def alpine(self, provides):
+        uw.apkindex.cache_clear()
+        self.repos[uw.INDEXES[0]] = index(("musl", "1.2.5-r9", "musl", "", "so:libc.musl-aarch64.so.1=1"),
+                                          ("libdisplay-info", "0-r0", "libdisplay-info", "", provides))
+
+    def test_nothing_missing(self):
+        self.assertEqual(uw.missing_libraries(), {})
+
+    def test_library_replaced(self):
+        self.alpine("so:libdisplay-info.so.4=0.4.0")
+        self.assertEqual(uw.missing_libraries(), {
+            ("mesa", "26.3.3-r100"): {"libdisplay-info.so.3": ["mesa-vulkan-intel", "mesa-vulkan-ati"]}})
+
+    def test_one_finding_per_recipe(self):
+        self.alpine("so:libdisplay-info.so.4=0.4.0")
+        with unittest.mock.patch.multiple(uw, kernel_releases=lambda: [], libcamera_tags=lambda: []):
+            found = uw.findings({})
+        self.assertEqual([k for k, _, _ in found], ["rebuild:mesa:26.3.3-r100:libdisplay-info.so.3"])
+        self.assertIn("`mesa-vulkan-ati`, `mesa-vulkan-intel`", found[0][2])
+
+    def test_repository_down(self):
+        """its libraries must not all be reported as gone"""
+        del self.repos[uw.INDEXES[0]]
+        uw.apkindex.cache_clear()
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(uw.missing_libraries(), {})
+        self.assertIn("not checked", err.getvalue())
 
 
 class FakeGitHub:
@@ -162,7 +218,7 @@ class Reporting(unittest.TestCase):
         self.state = {"kwin": "6.8.4-r3"}
         index = {"kwin": ("99996.8.5", 0, "repo")}
         with unittest.mock.patch.multiple(uw, kernel_releases=lambda: [], libcamera_tags=lambda: [],
-                                          apkindex_versions=lambda names: index):
+                                          missing_libraries=dict, apkindex_versions=lambda names: index):
             self.hub.fail = {("POST", "issues")}
             self.run_watcher(*uw.findings(self.state))
             self.hub.fail = set()
